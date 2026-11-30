@@ -362,7 +362,7 @@ function App() {
           />
           <Stat
             icon={CheckCircle2}
-            label="Made with love"
+            label="Loose ends tied"
             value={completed.length}
             note="projects completed"
             color="yellow"
@@ -376,7 +376,7 @@ function App() {
           <div>
             <SectionTitle
               title="Pick up where you left off"
-              subtitle="A few more stitches, whenever you’re ready."
+              subtitle="See how your active projects are progressing."
               action="All projects"
               onClick={() => go("My projects")}
             />
@@ -395,7 +395,7 @@ function App() {
             <SectionTitle
               title={
                 state.profile?.onboarded
-                  ? "Picked for your crochet rhythm"
+                  ? "Recommended for you"
                   : "A little inspiration"
               }
               subtitle={
@@ -423,11 +423,11 @@ function App() {
                 <span className="icon-tile peach">
                   <ShoppingBag size={19} />
                 </span>
-                <h3>Your basket check</h3>
+                <h3>Yarn needed</h3>
               </div>
               {short.length ? (
                 <>
-                  <p>A little top-up for the projects you’re planning.</p>
+                  <p>These projects need more yarn.</p>
                   {short.map((y) => (
                     <div className="shortage" key={y.id}>
                       <span className="swatch" style={{ background: y.hex }} />
@@ -471,10 +471,10 @@ function App() {
             </section>
             <section className="learning-card">
               <div className="eyebrow">
-                <Sparkles size={13} /> ONE STITCH AT A TIME
+                <Sparkles size={13} /> STITCH LIBRARY
               </div>
               <h3>
-                Grow a little,
+                Learn or review a stitch.
                 <br />
                 with every project.
               </h3>
@@ -491,14 +491,6 @@ function App() {
                 Visit your stitch library <ArrowRight size={15} />
               </button>
             </section>
-            <div className="quiet-note">
-              <Heart size={15} />
-              <p>
-                It doesn’t have to be perfect
-                <br />
-                to be made with love.
-              </p>
-            </div>
           </aside>
         </div>
       </>
@@ -1353,7 +1345,7 @@ function App() {
                   : StitchPage()}
           <footer>
             <span>loop & learn</span>
-            <p>A little space for your next handmade thing.</p>
+            <p>A place to plan projects and keep track of your ideas.</p>
             <span>v{appInfo.version} · MADE ONE STITCH AT A TIME</span>
           </footer>
         </main>
