@@ -268,9 +268,9 @@ function App() {
           <div>
             <div className="eyebrow">YOUR CREATIVE CORNER</div>
             <h1>
-              A little progress, a lot of joy<span className="accent">.</span>
+              Your projects, your way<span className="accent">.</span>
             </h1>
-            <p>Make room for the things you love to make.</p>
+            <p>Pick up where you left off or start something new.</p>
           </div>
           <button
             className="button primary"
