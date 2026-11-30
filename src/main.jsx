@@ -473,11 +473,7 @@ function App() {
               <div className="eyebrow">
                 <Sparkles size={13} /> STITCH LIBRARY
               </div>
-              <h3>
-                Learn or review a stitch.
-                <br />
-                with every project.
-              </h3>
+              <h3>Learn or review a stitch.</h3>
               <p>
                 {mastered} stitches in your toolkit. What will you learn next?
               </p>
