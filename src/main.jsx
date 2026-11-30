@@ -423,7 +423,7 @@ function App() {
                 <span className="icon-tile peach">
                   <ShoppingBag size={19} />
                 </span>
-                <h3>Yarn needed</h3>
+                <h3>Your basket check</h3>
               </div>
               {short.length ? (
                 <>
