@@ -323,18 +323,10 @@ function App() {
         <section className="hero">
           <div className="hero-copy">
             <span className="pill">
-              <Leaf size={13} /> MADE SLOWLY. MADE BY YOU.
+              <Leaf size={13} /> MADE BY YOU.
             </span>
-            <h2>
-              Your next favorite thing
-              <br />
-              starts with a loop.
-            </h2>
-            <p>
-              A pattern to fall in love with. Yarn you already have.
-              <br className="desktop-break" /> Let’s see what you can make
-              today.
-            </p>
+            <h2>Your crochet projects, organized.</h2>
+            <p>Plan projects, keep track of yarn, and follow your patterns in one place.</p>
             <button className="button dark" onClick={() => go("Patterns")}>
               Find your next project <ArrowRight size={16} />
             </button>
