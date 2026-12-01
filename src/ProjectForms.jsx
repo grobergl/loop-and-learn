@@ -746,6 +746,13 @@ export function CreateProject({
         yarnId: materials[0].yarnId,
         yards: pat.yards,
         done: [],
+        ...(pat.components?.length
+          ? {
+              componentProgress: Object.fromEntries(
+                pat.components.map((component) => [component.id, []]),
+              ),
+            }
+          : {}),
         status: "active",
         notes: "",
         additionalSupplies: supplies,
@@ -1236,19 +1243,26 @@ export function EditProject({ project, state, setState, close, notify }) {
           rows={2}
         />
       </Field>
-      <details className="edit-instructions">
-        <summary>Edit this project’s pattern instructions</summary>
+      {pattern.components?.length ? (
         <p className="small-print">
-          Changes apply to this project only. Other projects and the library
-          pattern stay as they are.
+          Piece instructions for this multi-piece pattern are fixed in this
+          prototype.
         </p>
-        <PatternEditor
-          draft={draft}
-          setDraft={setDraft}
-          text={text}
-          setText={setText}
-        />
-      </details>
+      ) : (
+        <details className="edit-instructions">
+          <summary>Edit this project’s pattern instructions</summary>
+          <p className="small-print">
+            Changes apply to this project only. Other projects and the library
+            pattern stay as they are.
+          </p>
+          <PatternEditor
+            draft={draft}
+            setDraft={setDraft}
+            text={text}
+            setText={setText}
+          />
+        </details>
+      )}
       {changed && project.done.length > 0 && (
         <label className="check-filter reset-check">
           <input

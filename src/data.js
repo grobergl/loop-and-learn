@@ -313,6 +313,14 @@ export const stitches = [
 const row = (text, count) => ({ text, count });
 const repeat = (n, text, count) =>
   Array.from({ length: n }, () => row(text, count));
+const piece = (id, name, itemLabel, pluralLabel, instructions, setup = "") => ({
+  id,
+  name,
+  itemLabel,
+  pluralLabel,
+  instructions: instructions.map((text) => row(text)),
+  setup,
+});
 export const patterns = [
   {
     id: "coaster",
@@ -476,6 +484,79 @@ export const patterns = [
         39,
         "Ch 1, hdc in the back loop only of every stitch. Turn.",
         12,
+      ),
+    ],
+  },
+  {
+    id: "jellyfish",
+    name: "Pocket jellyfish",
+    subtitle: "A little sea friend, made in separate pieces.",
+    category: "Plushies",
+    occasion: "Just because",
+    level: "Confident beginner",
+    yards: 100,
+    weight: "4 · Medium",
+    hook: "3.5 mm",
+    unit: "round",
+    color: "#a6b9b0",
+    art: "ball",
+    stitches: ["ch", "mr", "sc", "inc", "sl"],
+    setup:
+      "This sample prototype is not independently test-crocheted. Use a hook that makes a dense fabric. The bell, tentacles, face, and assembly are tracked separately, and you can start with any piece. Use embroidered features for toys for young children.",
+    finish:
+      "Weave in ends and check that every seam is secure. This pattern is a learning prototype; review the instructions and test-crochet before relying on the sample sizing or yardage.",
+    components: [
+      piece(
+        "bell",
+        "Bell",
+        "Round",
+        "Rounds",
+        [
+          "Make 6 single crochet (sc) in a magic ring. (6)",
+          "Increase (inc) in every stitch around. (12)",
+          "Repeat (sc, inc) 6 times. (18)",
+          "Repeat (2 sc, inc) 6 times. (24)",
+          "Sc in every stitch around. (24)",
+          "Sc in every stitch around. (24)",
+        ],
+        "Work in a continuous spiral and mark the first stitch of each round.",
+      ),
+      piece(
+        "tentacles",
+        "Tentacles",
+        "Tentacle",
+        "Tentacles",
+        [
+          "Make tentacle 1: chain (ch) 15. Slip stitch (sl st) into the second chain from the hook and the next 5 chains. Fasten off, leaving a sewing tail.",
+          "Make tentacle 2 the same way. Fasten off, leaving a sewing tail.",
+          "Make tentacle 3 the same way. Fasten off, leaving a sewing tail.",
+          "Make tentacle 4 the same way. Fasten off, leaving a sewing tail.",
+          "Make tentacle 5 the same way. Fasten off, leaving a sewing tail.",
+          "Make tentacle 6 the same way. Fasten off, leaving a sewing tail.",
+        ],
+        "Keep the chains relaxed so each tentacle curls gently.",
+      ),
+      piece(
+        "face",
+        "Face",
+        "Task",
+        "Tasks",
+        [
+          "With contrasting yarn, embroider two eyes on the front of the bell.",
+          "Embroider a small smile below the eyes.",
+        ],
+        "Place the face on the side opposite the round opening. Pin the bell flat to check placement before stitching.",
+      ),
+      piece("assembly", "Assembly", "Task", "Tasks", [
+        "Arrange the six tentacles evenly around the bell opening and pin them in place.",
+        "Sew each tentacle securely to the underside of the bell.",
+        "Add a small amount of fiberfill through the opening, if desired.",
+        "Sew the opening closed and weave in the remaining ends.",
+      ]),
+    ],
+    instructions: [
+      row(
+        "Complete the Bell, Tentacles, Face, and Assembly pieces using their individual tabs.",
       ),
     ],
   },

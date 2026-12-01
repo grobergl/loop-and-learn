@@ -13,6 +13,37 @@ export const levels = [
 export const allPatterns = (s) => [...builtins, ...(s.customPatterns || [])];
 export const projectPattern = (s, p) =>
   p.pattern || allPatterns(s).find((x) => x.id === p.patternId);
+export const projectProgress = (pattern, project) => {
+  if (pattern.components?.length) {
+    const completed = pattern.components.reduce(
+      (total, component) =>
+        total + (project.componentProgress?.[component.id]?.length || 0),
+      0,
+    );
+    const total = pattern.components.reduce(
+      (count, component) => count + component.instructions.length,
+      0,
+    );
+    return {
+      completed,
+      total,
+      completedPieces: pattern.components.filter(
+        (component) =>
+          (project.componentProgress?.[component.id]?.length || 0) ===
+          component.instructions.length,
+      ).length,
+      pieceCount: pattern.components.length,
+    };
+  }
+  return {
+    completed: project.done.length,
+    total: pattern.instructions.length,
+    completedPieces: 0,
+    pieceCount: 0,
+  };
+};
+export const componentDone = (project, component) =>
+  project.componentProgress?.[component.id] || [];
 export const materialsFor = (p) =>
   p.materials || [
     { id: "main", role: "Main color", yarnId: p.yarnId, yards: p.yards },
@@ -144,6 +175,39 @@ export function upgradeState(s) {
   };
 }
 export function validatePattern(p) {
+  const validInstructions = (instructions) =>
+    Array.isArray(instructions) &&
+    instructions.length > 0 &&
+    instructions.length <= 2000 &&
+    instructions.every(
+      (r) =>
+        typeof r.text === "string" &&
+        r.text.trim() &&
+        r.text.length < 10000 &&
+        (r.count == null || (Number.isInteger(r.count) && r.count >= 0)),
+    );
+  const validComponents =
+    p?.components === undefined ||
+    (Array.isArray(p.components) &&
+      p.components.length > 0 &&
+      p.components.length <= 20 &&
+      new Set(p.components.map((component) => component.id)).size ===
+        p.components.length &&
+      p.components.every(
+        (component) =>
+          typeof component.id === "string" &&
+          component.id.trim() &&
+          typeof component.name === "string" &&
+          component.name.trim() &&
+          typeof component.itemLabel === "string" &&
+          component.itemLabel.trim() &&
+          typeof component.pluralLabel === "string" &&
+          component.pluralLabel.trim() &&
+          ["row", "round", "task"].includes(component.unit || "task") &&
+          (component.setup === undefined ||
+            typeof component.setup === "string") &&
+          validInstructions(component.instructions),
+      ));
   return (
     p &&
     typeof p.id === "string" &&
@@ -154,16 +218,8 @@ export function validatePattern(p) {
     weights.includes(p.weight) &&
     Number.isInteger(p.yards) &&
     p.yards > 0 &&
-    Array.isArray(p.instructions) &&
-    p.instructions.length > 0 &&
-    p.instructions.length <= 2000 &&
-    p.instructions.every(
-      (r) =>
-        typeof r.text === "string" &&
-        r.text.trim() &&
-        r.text.length < 10000 &&
-        (r.count == null || (Number.isInteger(r.count) && r.count >= 0)),
-    ) &&
+    validInstructions(p.instructions) &&
+    validComponents &&
     Array.isArray(p.stitches) &&
     p.stitches.every((id) => stitches.some((s) => s.id === id)) &&
     [
@@ -254,6 +310,29 @@ export function validateBackup(s) {
     s.projects.every((p) => {
       const pat = projectPattern(s, p);
       const mats = materialsFor(p);
+      const pieceProgressValid =
+        !pat?.components?.length ||
+        p.componentProgress === undefined ||
+        (p.componentProgress &&
+          typeof p.componentProgress === "object" &&
+          !Array.isArray(p.componentProgress) &&
+          Object.keys(p.componentProgress).every((id) =>
+            pat.components.some((component) => component.id === id),
+          ) &&
+          pat.components.every((component) => {
+            const done = p.componentProgress[component.id] || [];
+            return (
+              Array.isArray(done) &&
+              done.every((index, position) => index === position) &&
+              done.length <= component.instructions.length
+            );
+          }));
+      const progress = pat?.components?.length
+        ? projectProgress(pat, p)
+        : {
+            completed: p.done?.length || 0,
+            total: pat?.instructions?.length || 0,
+          };
       return (
         typeof p.id === "string" &&
         typeof p.name === "string" &&
@@ -276,10 +355,11 @@ export function validateBackup(s) {
         p.done.every(
           (i) => Number.isInteger(i) && i >= 0 && i < pat.instructions.length,
         ) &&
+        pieceProgressValid &&
         (p.status !== "completed" ||
           (Number.isFinite(p.actualYards) &&
             p.actualYards >= 0 &&
-            p.done.length === pat.instructions.length))
+            progress.completed === progress.total))
       );
     })
   );

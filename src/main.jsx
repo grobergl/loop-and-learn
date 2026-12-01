@@ -52,6 +52,8 @@ import {
   recommendations,
   translateTerms,
   stitchName,
+  projectProgress,
+  componentDone,
 } from "./project.js";
 import {
   activeProjects,
@@ -103,6 +105,8 @@ function App() {
     [projectFilter, setProjectFilter] = useState("Active"),
     [mobile, setMobile] = useState(false),
     [selected, setSelected] = useState(null),
+    [selectedPiece, setSelectedPiece] = useState("overview"),
+    [pieceError, setPieceError] = useState(""),
     [storageError, setStorageError] = useState(false),
     [today, setToday] = useState(localDay),
     [stitchFilter, setStitchFilter] = useState("My stitches"),
@@ -135,6 +139,8 @@ function App() {
   const go = (p) => {
     setPage(p);
     setSelected(null);
+    setSelectedPiece("overview");
+    setPieceError("");
     setQuery("");
     setMobile(false);
     window.scrollTo(0, 0);
@@ -161,6 +167,8 @@ function App() {
   const openProject = (id) => {
     go("My projects");
     setSelected(id);
+    setSelectedPiece("overview");
+    setPieceError("");
   };
   const startProject = (p) => setModal({ type: "start", pattern: p });
   const skillGap = (p) =>
@@ -219,7 +227,8 @@ function App() {
   );
   const projectCard = (p) => {
     const pattern = projectPattern(state, p),
-      pct = Math.round((p.done.length / pattern.instructions.length) * 100),
+      progress = projectProgress(pattern, p),
+      pct = Math.round((progress.completed / progress.total) * 100),
       y = state.yarn.find((y) => y.id === p.yarnId);
     return (
       <button
@@ -250,7 +259,9 @@ function App() {
             <span>
               {p.status === "completed"
                 ? "Completed"
-                : `${p.done.length} of ${pattern.instructions.length} ${pattern.unit}s`}
+                : pattern.components?.length
+                  ? `${progress.completed} of ${progress.total} steps · ${progress.completedPieces} of ${progress.pieceCount} pieces complete`
+                  : `${progress.completed} of ${progress.total} ${pattern.unit}s`}
             </span>
             <strong>{pct}%</strong>
           </div>
@@ -674,11 +685,22 @@ function App() {
   function ProjectDetail({ project: p }) {
     const pat = projectPattern(state, p),
       y = state.yarn.find((y) => y.id === p.yarnId),
-      done = p.done.length,
-      all = done === pat.instructions.length;
+      pieces = pat.components || [],
+      hasPieces = pieces.length > 0,
+      progress = projectProgress(pat, p),
+      done = progress.completed,
+      total = progress.total,
+      all = done === total;
     return (
       <>
-        <button className="text-link back" onClick={() => setSelected(null)}>
+        <button
+          className="text-link back"
+          onClick={() => {
+            setSelected(null);
+            setSelectedPiece("overview");
+            setPieceError("");
+          }}
+        >
           <ArrowLeft size={16} /> All projects
         </button>
         <PageHeading
@@ -704,16 +726,18 @@ function App() {
                 <span className="badge">
                   {p.status === "completed"
                     ? "Completed"
-                    : `${done} of ${pat.instructions.length} ${pat.unit}s`}
+                    : hasPieces
+                      ? `${done} of ${total} steps · ${progress.completedPieces} of ${progress.pieceCount} pieces complete`
+                      : `${done} of ${total} ${pat.unit}s`}
                 </span>
                 <h2>
-                  {Math.round((done / pat.instructions.length) * 100)}%{" "}
-                  {pat.unit} progress
+                  {Math.round((done / total) * 100)}%{" "}
+                  {hasPieces ? "pattern" : pat.unit} progress
                 </h2>
                 <div className="progress-track">
                   <span
                     style={{
-                      width: (done / pat.instructions.length) * 100 + "%",
+                      width: (done / total) * 100 + "%",
                     }}
                   />
                 </div>
@@ -728,45 +752,234 @@ function App() {
               <strong>Before you begin</strong>
               <p>{translateTerms(pat.setup, pat.terminology || "US", term)}</p>
             </div>
-            <SectionTitle
-              title="One stitch at a time"
-              subtitle={`Check off each ${pat.unit} as you go.`}
-            />
-            <div className="instructions">
-              {pat.instructions.map((r, i) => (
-                <label
-                  key={i}
-                  className={
-                    "instruction " + (p.done.includes(i) ? "done" : "")
-                  }
-                >
-                  <input
-                    type="checkbox"
-                    checked={p.done.includes(i)}
-                    disabled={p.status === "completed"}
-                    onChange={() =>
-                      updateProject(p.id, {
-                        done: p.done.includes(i)
-                          ? p.done.filter((x) => x !== i)
-                          : [...p.done, i].sort((a, b) => a - b),
-                      })
-                    }
-                  />
-                  <span className="round-label">
-                    {pat.unit} {i + 1}
-                  </span>
-                  <span className="round-text">
-                    {translateTerms(r.text, pat.terminology || "US", term)}
-                    {(pat.terminology || "US") !== term && (
-                      <small className="source-terms">
-                        {pat.terminology || "US"} original: {r.text}
-                      </small>
-                    )}
-                    {r.count != null && <small>{r.count} stitches</small>}
-                  </span>
-                </label>
-              ))}
-            </div>
+            {hasPieces ? (
+              <>
+                {selectedPiece === "overview" ? (
+                  <>
+                    <SectionTitle
+                      title="Choose a piece"
+                      subtitle="Start anywhere. Each piece keeps its own ordered progress."
+                    />
+                    <div className="piece-overview">
+                      {pieces.map((piece) => {
+                        const pieceDone = componentDone(p, piece),
+                          pieceStatus =
+                            pieceDone.length === piece.instructions.length
+                              ? "Complete"
+                              : pieceDone.length
+                                ? "In progress"
+                                : "Not started";
+                        return (
+                          <button
+                            type="button"
+                            className="piece-card"
+                            key={piece.id}
+                            onClick={() => {
+                              setSelectedPiece(piece.id);
+                              setPieceError("");
+                            }}
+                          >
+                            <span className="piece-card-top">
+                              <strong>{piece.name}</strong>
+                              <span
+                                className={
+                                  "piece-status " +
+                                  (pieceStatus === "Complete" ? "complete" : "")
+                                }
+                              >
+                                {pieceStatus}
+                              </span>
+                            </span>
+                            <span className="piece-card-progress">
+                              {pieceDone.length} of {piece.instructions.length}{" "}
+                              {piece.pluralLabel.toLowerCase()} complete
+                            </span>
+                            <div className="progress-track">
+                              <span
+                                style={{
+                                  width:
+                                    (pieceDone.length /
+                                      piece.instructions.length) *
+                                      100 +
+                                    "%",
+                                }}
+                              />
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  (() => {
+                    const piece = pieces.find(
+                      (item) => item.id === selectedPiece,
+                    );
+                    if (!piece) return null;
+                    const pieceDone = componentDone(p, piece),
+                      pieceComplete =
+                        pieceDone.length === piece.instructions.length;
+                    return (
+                      <>
+                        <div
+                          className="piece-tabs"
+                          aria-label="Jellyfish pieces"
+                        >
+                          <button
+                            type="button"
+                            className="piece-tab"
+                            aria-current="false"
+                            onClick={() => {
+                              setSelectedPiece("overview");
+                              setPieceError("");
+                            }}
+                          >
+                            Overview
+                          </button>
+                          {pieces.map((item) => (
+                            <button
+                              type="button"
+                              className={
+                                "piece-tab " +
+                                (item.id === piece.id ? "active" : "")
+                              }
+                              aria-current={
+                                item.id === piece.id ? "page" : undefined
+                              }
+                              key={item.id}
+                              onClick={() => {
+                                setSelectedPiece(item.id);
+                                setPieceError("");
+                              }}
+                            >
+                              {item.name}
+                            </button>
+                          ))}
+                        </div>
+                        <SectionTitle
+                          title={piece.name}
+                          subtitle={`${pieceDone.length} of ${piece.instructions.length} ${piece.pluralLabel.toLowerCase()} complete · ${pieceComplete ? "Complete" : pieceDone.length ? "In progress" : "Not started"}`}
+                        />
+                        {piece.setup && (
+                          <div className="info-box piece-setup">
+                            <strong>For this piece</strong>
+                            <p>
+                              {translateTerms(
+                                piece.setup,
+                                pat.terminology || "US",
+                                term,
+                              )}
+                            </p>
+                          </div>
+                        )}
+                        <div className="instructions">
+                          {piece.instructions.map((instruction, index) => {
+                            const checked = pieceDone.includes(index),
+                              locked = index > pieceDone.length;
+                            return (
+                              <label
+                                key={index}
+                                className={
+                                  "instruction " +
+                                  (checked ? "done " : "") +
+                                  (locked ? "locked" : "")
+                                }
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  disabled={checked || p.status === "completed"}
+                                  onChange={() => {
+                                    if (index !== pieceDone.length) {
+                                      setPieceError(
+                                        `Complete ${piece.itemLabel} ${pieceDone.length + 1} before marking ${piece.itemLabel} ${index + 1} complete.`,
+                                      );
+                                      return;
+                                    }
+                                    setPieceError("");
+                                    updateProject(p.id, {
+                                      componentProgress: {
+                                        ...p.componentProgress,
+                                        [piece.id]: [...pieceDone, index],
+                                      },
+                                    });
+                                  }}
+                                />
+                                <span className="round-label">
+                                  {piece.itemLabel} {index + 1}
+                                </span>
+                                <span className="round-text">
+                                  {translateTerms(
+                                    instruction.text,
+                                    pat.terminology || "US",
+                                    term,
+                                  )}
+                                  {locked && (
+                                    <small>
+                                      Locked until{" "}
+                                      {piece.itemLabel.toLowerCase()} {index} is
+                                      complete
+                                    </small>
+                                  )}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                        {pieceError && (
+                          <p className="form-error piece-error" role="alert">
+                            <AlertCircle size={16} />
+                            {pieceError}
+                          </p>
+                        )}
+                      </>
+                    );
+                  })()
+                )}
+              </>
+            ) : (
+              <>
+                <SectionTitle
+                  title="One stitch at a time"
+                  subtitle={`Check off each ${pat.unit} as you go.`}
+                />
+                <div className="instructions">
+                  {pat.instructions.map((r, i) => (
+                    <label
+                      key={i}
+                      className={
+                        "instruction " + (p.done.includes(i) ? "done" : "")
+                      }
+                    >
+                      <input
+                        type="checkbox"
+                        checked={p.done.includes(i)}
+                        disabled={p.status === "completed"}
+                        onChange={() =>
+                          updateProject(p.id, {
+                            done: p.done.includes(i)
+                              ? p.done.filter((x) => x !== i)
+                              : [...p.done, i].sort((a, b) => a - b),
+                          })
+                        }
+                      />
+                      <span className="round-label">
+                        {pat.unit} {i + 1}
+                      </span>
+                      <span className="round-text">
+                        {translateTerms(r.text, pat.terminology || "US", term)}
+                        {(pat.terminology || "US") !== term && (
+                          <small className="source-terms">
+                            {pat.terminology || "US"} original: {r.text}
+                          </small>
+                        )}
+                        {r.count != null && <small>{r.count} stitches</small>}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </>
+            )}
             <div className="info-box">
               <strong>Finishing touches</strong>
               <p>{translateTerms(pat.finish, pat.terminology || "US", term)}</p>
@@ -776,7 +989,9 @@ function App() {
                 <p>
                   {all
                     ? "All checked off? Record your actual yarn use to finish."
-                    : "Finish all rows or rounds to complete this project."}
+                    : hasPieces
+                      ? "Complete every piece to finish this project."
+                      : "Finish all rows or rounds to complete this project."}
                 </p>
                 <button
                   className="button primary"

@@ -1,5 +1,19 @@
 # Loop & Learn handoff
 
+## Session 4 working branch
+
+The Session 4 trial adds a jellyfish multi-piece tracker with Bell, Tentacles,
+Face, and Assembly. Each piece has ordered progress saved in its own project
+field; later steps are locked with an error on out-of-order attempts, and
+completed steps cannot be unchecked. Existing single-piece project progress
+remains in its original `done` field. The sample jellyfish pattern is labeled
+as not independently test-crocheted.
+
+Production and standalone builds passed on December 1, 2026. Feature tests were
+not run at the user's request. This work is on `session-4-multi-piece-tracker`;
+it has not been merged or published. Review the pull request before deciding
+whether to merge or publish.
+
 ## Current work
 
 Version 2.2.2 adds yarn purchase history, awaiting/received status, optional
