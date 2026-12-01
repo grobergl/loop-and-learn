@@ -1157,6 +1157,101 @@ input[type="checkbox"] {
   border-radius: 7px;
   overflow: hidden;
 }
+.piece-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.piece-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fffefa;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition:
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+.piece-card:hover {
+  border-color: var(--sage);
+  transform: translateY(-1px);
+}
+.piece-card:focus-visible,
+.piece-tab:focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 2px;
+}
+.piece-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.piece-card-top strong {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 500;
+}
+.piece-status {
+  color: #787f70;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.piece-status.complete {
+  color: #587044;
+  font-weight: 600;
+}
+.piece-card-progress {
+  color: var(--muted);
+  font-size: 10px;
+}
+.piece-card .progress-track {
+  width: 100%;
+  margin: 0;
+}
+.piece-tabs {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+.piece-tab {
+  flex: 0 0 auto;
+  padding: 11px 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.piece-tab.active {
+  border-bottom-color: var(--rust);
+  color: var(--rust);
+  font-weight: 600;
+}
+.piece-setup {
+  margin-bottom: 16px;
+}
+.instruction.locked {
+  background: #fbfaf6;
+  color: #929487;
+}
+.instruction.locked .round-text small {
+  color: #9b7c5d;
+}
+.piece-error {
+  margin-top: 12px;
+}
 .instruction {
   display: flex;
   gap: 13px;
@@ -4152,6 +4247,9 @@ a {
   font-size: 12px;
 }
 @media (max-width: 600px) {
+  .piece-overview {
+    grid-template-columns: 1fr;
+  }
   .purchase-history-toolbar {
     align-items: stretch;
   }

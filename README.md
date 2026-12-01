@@ -123,6 +123,14 @@ the library or another project. If instructions change after progress was
 recorded, saving requires explicit confirmation to reset the checked rows.
 Row/round percentage is not an estimate of time, material use, or difficulty.
 
+The jellyfish prototype is a multi-piece pattern with Bell, Tentacles, Face,
+and Assembly sections. Each piece has its own ordered checklist, and the maker
+can begin with any piece. Later steps stay locked until earlier steps in that
+piece are complete; completed steps cannot be unchecked. The overview shows
+each piece's status and combines completed steps for overall progress. Existing
+single-piece patterns keep their original checklist behavior. The jellyfish is
+a course prototype and has not been independently test-crocheted.
+
 ## Purchases and deliveries
 
 In Yarn stash, choose **Record a purchase** on a yarn card, or use the button
