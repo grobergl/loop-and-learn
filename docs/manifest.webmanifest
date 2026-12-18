@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Loop & Learn — Crochet companion",
+  "short_name": "Loop & Learn",
+  "description": "Plan crochet projects, organize yarn, and follow patterns.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#f7f5ef",
+  "icons": [
+    {
+      "src": "./loop-learn-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./loop-learn-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

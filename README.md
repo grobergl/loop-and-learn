@@ -2,7 +2,8 @@
 
 [Open the website](https://grobergl.github.io/loop-and-learn/) · [Source repository](https://github.com/grobergl/loop-and-learn)
 
-Version 2.2.2 of the crochet planning app for an AI / vibe programming course.
+Crochet planning app for choosing or creating patterns, organizing yarn, and
+tracking projects.
 
 ## Try the app without installing anything
 
@@ -29,14 +30,31 @@ and the pattern library.
    `Rounds 3–5: sc around` expands into three separate rounds. Preview and edit
    before saving. `#` headings are ignored; put essential setup/finishing notes
    into the fields provided. Declaring source terminology is the maker's job.
-3. **Describe an idea:** save a brief, set a target difficulty/terminology, copy
-   a request into an existing AI chat, and paste the returned instructions.
+3. **Describe an idea:** save a brief, set a target difficulty/terminology, and
+   share a structured request with an AI app or copy it into a ChatGPT Project.
+   Paste the returned pattern back into the app to organize and review it.
    Automatic drafting is available only with the connected local server below.
 4. **Start from a picture:** add a PNG/JPG/WebP reference under 750 KB and a
-   description. Save it with manual or pasted instructions, or use a connected
-   AI service. Copying a prompt does not copy/send the image; attach it to your
-   AI chat yourself. A reference is for a crochet interpretation, not exact
-   reconstruction of hidden construction.
+   description. Share the request and picture through the phone's share menu
+   when supported, or copy the request and attach the picture in your AI app.
+   A reference is for a crochet interpretation, not exact reconstruction of
+   hidden construction.
+
+## Use on an Android phone
+
+The hosted app can be added to the Android Home Screen from Chrome. Open the
+app site, use Chrome's menu, and choose **Install app** or **Add to Home screen**
+(the wording depends on the device). The app opens from its own icon. It still
+needs an internet connection to load or send requests to an AI app.
+
+Studio records are saved in that browser on that device. There is no sign-in or
+cross-device sync. Export a JSON backup from Studio settings to keep a copy.
+
+For a reusable ChatGPT pattern helper, create a ChatGPT Project and use the
+downloadable `crochet-pattern-helper-chatgpt.md` instructions. If a project is
+shared from a school or managed account, its sharing settings may restrict who
+can join. The maker can create the Project in their own account and add the
+same instructions instead.
 
 The idea/photo paths never fabricate generated output. Without a configured
 AI server, Generate an AI draft is disabled and explains what is missing.
@@ -128,8 +146,8 @@ and Assembly sections. Each piece has its own ordered checklist, and the maker
 can begin with any piece. Later steps stay locked until earlier steps in that
 piece are complete; completed steps cannot be unchecked. The overview shows
 each piece's status and combines completed steps for overall progress. Existing
-single-piece patterns keep their original checklist behavior. The jellyfish is
-a course prototype and has not been independently test-crocheted.
+single-piece patterns keep their original checklist behavior. The jellyfish
+sample has not been independently test-crocheted.
 
 ## Purchases and deliveries
 
@@ -256,7 +274,7 @@ your installation or install Playwright's browser on another computer.
 - `src/ai-service.js` and `server.mjs`: optional AI adapter and local server.
 - `tests/`: business checks, browser workflows, and mocked AI contract checks.
 
-## GitHub and later class connections
+## Publishing and future connections
 
 The app source is published to https://github.com/grobergl/loop-and-learn.
 GitHub reported a successful Pages deployment for the app build on 2026-11-24.
