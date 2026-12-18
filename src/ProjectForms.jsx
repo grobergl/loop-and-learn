@@ -634,6 +634,64 @@ export function CreateProject({
     setMaterials(makeMaterials(state, p));
     setStep("materials");
   };
+  const sharePatternRequest = async () => {
+    setError("");
+    const prompt = patternReplyRequest({
+      idea,
+      level: draft.level,
+      terminology: draft.terminology,
+      photo: path === "photo",
+    });
+    let shareData = { title: "Crochet pattern request", text: prompt };
+    if (path === "photo" && image) {
+      try {
+        const blob = await (await fetch(image)).blob();
+        const file = new File([blob], "crochet-reference.jpg", {
+          type: blob.type || "image/jpeg",
+        });
+        if (navigator.canShare?.({ files: [file] }))
+          shareData = { ...shareData, files: [file] };
+      } catch {
+        // Fall back to sharing the request text and let the maker attach the photo.
+      }
+    }
+    try {
+      if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+        await navigator.share(shareData);
+        return;
+      }
+    } catch (e) {
+      if (e.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(prompt);
+      notify(
+        path === "photo" && !shareData.files
+          ? "Request copied. Open your AI chat and attach the reference photo."
+          : "Request copied. Paste it into your AI chat.",
+      );
+    } catch {
+      setError("Sharing and clipboard are unavailable in this browser.");
+    }
+  };
+  const copyPatternRequest = async () => {
+    const prompt = patternReplyRequest({
+      idea,
+      level: draft.level,
+      terminology: draft.terminology,
+      photo: path === "photo",
+    });
+    try {
+      await navigator.clipboard.writeText(prompt);
+      notify(
+        path === "photo"
+          ? "Request copied. Paste it into your ChatGPT Project and attach the reference photo."
+          : "Request copied. Paste it into your ChatGPT Project.",
+      );
+    } catch {
+      setError("Clipboard access is unavailable in this browser.");
+    }
+  };
   const generate = async () => {
     setError("");
     setBusy(true);
@@ -972,31 +1030,46 @@ export function CreateProject({
         <button
           className="button outline full spaced"
           disabled={!idea.trim() || (path === "photo" && !image)}
-          onClick={async () => {
-            const prompt = patternReplyRequest({
-              idea,
-              level: draft.level,
-              terminology: draft.terminology,
-              photo: path === "photo",
-            });
-            try {
-              await navigator.clipboard.writeText(prompt);
-              notify(
-                "Request copied. In the editor, paste the whole answer into Full pattern reply and choose Organize reply into fields.",
-              );
-            } catch {
-              setError(prompt);
-            }
-          }}
+          onClick={sharePatternRequest}
         >
-          Copy a request for my AI chat
+          Share request{path === "photo" ? " and photo" : ""} with an AI app
+        </button>
+        <button
+          className="button outline full spaced"
+          disabled={!idea.trim() || (path === "photo" && !image)}
+          onClick={copyPatternRequest}
+        >
+          Copy request for my ChatGPT Project
         </button>
         <p className="small-print">
-          You can use your existing ChatGPT or Claude chat. For a picture,
-          attach the same photo there yourself. In the next step, open “Paste a
-          full AI reply,” paste the whole response, and choose “Organize reply
-          into fields.” Copying does not send the photo.
+          Share opens Android’s app menu and may start a regular AI chat. To
+          use the saved ChatGPT Project, copy the request and paste it into a
+          new chat there; attach the picture separately. When the pattern is
+          ready, return here, paste the whole reply into “Paste a full AI
+          reply,” and choose “Organize reply into fields.”
         </p>
+        <details className="ai-helper-setup">
+          <summary>Set up a reusable pattern helper in ChatGPT</summary>
+          <ol>
+            <li>
+              Download the instructions and create a ChatGPT Project called
+              “Crochet Pattern Helper.”
+            </li>
+            <li>
+              Copy the instructions from the file into the Project’s settings.
+              They guide ChatGPT to ask about assumptions, check stitch counts,
+              and return a pattern Loop & Learn can organize.
+            </li>
+            <li>
+              Use Share to invite him if your account allows it. If sharing is
+              restricted, create the Project in his account and paste in the
+              same instructions. He can open it in the ChatGPT Android app.
+            </li>
+          </ol>
+          <a href="./crochet-pattern-helper-chatgpt.md" download>
+            Download ChatGPT Project instructions
+          </a>
+        </details>
         <ErrorMessage error={error} />
         <button
           className="button primary full"
