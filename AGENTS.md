@@ -3,13 +3,12 @@
 ## Purpose and context
 
 Help crocheters choose or create projects, plan materials, follow editable
-patterns, and grow stitch skills. This is also a classroom app for practicing
-how to direct an AI coding agent.
+patterns, organize yarn, and grow stitch skills. The near-term product goal is
+a phone-friendly companion for one maker; saved studio data remains local to
+one browser until account sync is deliberately implemented.
 Read README.md and inspect relevant source before proposing code changes.
 State what you inspected, what you will change, and an observable success
 criterion before editing application code. Keep changes within the request.
-When a lesson asks the student to predict or check something, leave that part
-to the student; do not replace their observation with your own summary.
 
 ## Current capabilities and connection limits
 
