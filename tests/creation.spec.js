@@ -138,13 +138,13 @@ test("picture reference can become an editable project without claiming AI is co
   page,
 }) => {
   await page.getByRole("button", { name: "New project", exact: true }).click();
-  await page.getByRole("button", { name: /Start from a picture/ }).click();
+  await page.getByRole("button", { name: /Design something new/ }).click();
   const png = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
     "base64",
   );
   await page
-    .getByLabel("Reference picture", { exact: false })
+    .getByLabel("Reference picture", { exact: true })
     .setInputFiles({ name: "frog.png", mimeType: "image/png", buffer: png });
   await page
     .getByRole("textbox", { name: "Describe your project" })
@@ -153,7 +153,7 @@ test("picture reference can become an editable project without claiming AI is co
     page.getByRole("button", { name: "Generate an AI draft" }),
   ).toBeDisabled();
   await page
-    .getByRole("button", { name: "Continue with my own instructions" })
+    .getByRole("button", { name: /Next: paste the AI reply or write my own/ })
     .click();
   await page
     .getByRole("textbox", { name: "Pattern name", exact: true })
@@ -167,7 +167,8 @@ test("picture reference can become an editable project without claiming AI is co
   await page.getByRole("button", { name: "Start my project" }).click();
   const s = await snapshot(page),
     p = s.projects.find((p) => p.name === "Photo frog");
-  expect(p.referenceImage).toContain("data:image/png;base64,");
+  // Pictures are resized locally and stored as JPEG.
+  expect(p.referenceImage).toContain("data:image/jpeg;base64,");
   expect(p.idea).toBe("A small green frog");
   expect(p.pattern.source).toBe("photo");
   await expect(
@@ -178,12 +179,12 @@ test("idea path, inline new yarn and assignment change update the linked stock r
   page,
 }) => {
   await page.getByRole("button", { name: "New project", exact: true }).click();
-  await page.getByRole("button", { name: /Describe an idea/ }).click();
+  await page.getByRole("button", { name: /Design something new/ }).click();
   await page
     .getByRole("textbox", { name: "Describe your project" })
     .fill("A striped mug cozy");
   await page
-    .getByRole("button", { name: "Continue with my own instructions" })
+    .getByRole("button", { name: /Next: paste the AI reply or write my own/ })
     .click();
   await page
     .getByRole("textbox", { name: "Pattern name", exact: true })
@@ -273,7 +274,7 @@ test("connected drafting UI uses the server response and preserves input on a fa
         });
   });
   await page.getByRole("button", { name: "New project", exact: true }).click();
-  await page.getByRole("button", { name: /Describe an idea/ }).click();
+  await page.getByRole("button", { name: /Design something new/ }).click();
   await page
     .getByRole("textbox", { name: "Describe your project" })
     .fill("An owl");
@@ -346,8 +347,7 @@ test("project list, open project, and pattern library all offer project creation
   for (const name of [
     /Choose a pattern/,
     /Paste my pattern/,
-    /Describe an idea/,
-    /Start from a picture/,
+    /Design something new/,
   ])
     await expect(
       page.getByRole("dialog").getByRole("button", { name }),
@@ -366,7 +366,7 @@ test("project list, open project, and pattern library all offer project creation
   await expect(
     page
       .getByRole("dialog")
-      .getByRole("button", { name: /Start from a picture/ }),
+      .getByRole("button", { name: /Design something new/ }),
   ).toBeVisible();
   expect(
     await page.evaluate(

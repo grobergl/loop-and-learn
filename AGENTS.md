@@ -12,7 +12,8 @@ criterion before editing application code. Keep changes within the request.
 
 ## Current capabilities and connection limits
 
-Four creation paths exist: library, pasted pattern, idea, and reference image.
+Three creation paths exist: library, pasted pattern, and "Design something new"
+(a description with an optional picture, saved as source idea or photo).
 Pasted text is organized locally; Enter separates instructions. Labeled
 ranges can expand into individual rows or rounds. The maker can correct them.
 Idea/photo paths save the brief/reference and allow manual instructions or

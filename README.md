@@ -21,7 +21,7 @@ storage too; the app reports save failures rather than claiming success.
 New project is available from the dashboard, project list, an open project,
 and the pattern library.
 
-## Four ways to start
+## Three ways to start
 
 1. **Choose a pattern:** choose from built-in or maker-added patterns, including
    a difficulty filter. Give the project its own name and materials.
@@ -30,15 +30,17 @@ and the pattern library.
    `Rounds 3–5: sc around` expands into three separate rounds. Preview and edit
    before saving. `#` headings are ignored; put essential setup/finishing notes
    into the fields provided. Declaring source terminology is the maker's job.
-3. **Describe an idea:** save a brief, set a target difficulty/terminology, and
-   share a structured request with an AI app or copy it into a ChatGPT Project.
-   Paste the returned pattern back into the app to organize and review it.
-   Automatic drafting is available only with the connected local server below.
-4. **Start from a picture:** add a PNG/JPG/WebP reference under 750 KB and a
-   description. Share the request and picture through the phone's share menu
-   when supported, or copy the request and attach the picture in your AI app.
-   A reference is for a crochet interpretation, not exact reconstruction of
-   hidden construction.
+3. **Design something new:** describe the project (quick buttons add Size,
+   Colors, Who it's for, Yarn I have, and Style lines) and optionally take or
+   choose a picture. Pictures of any size up to 15 MB are resized on the device
+   before saving. Difficulty and terminology sit under a collapsed setting.
+   The main button sends the request (and picture) through the phone's share
+   menu; copying for a ChatGPT Project is under "More ways to get a draft."
+   With the connected local server, the main button generates a draft instead.
+   Choose "Next" to paste the returned reply into the importer, or to write
+   instructions yourself. A picture is for a crochet interpretation, not exact
+   reconstruction of hidden construction. Projects with a picture keep the
+   `photo` source; projects without one keep `idea`.
 
 ## Use on an Android phone
 

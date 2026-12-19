@@ -4267,3 +4267,56 @@ a {
     width: 100%;
   }
 }
+
+/* Design something new: detail prompts, optional picture, tucked settings */
+.detail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -4px 0 18px;
+}
+.detail-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #e3e1d3;
+  border-radius: 999px;
+  background: #fbfaf5;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.detail-chip:hover,
+.detail-chip:focus-visible {
+  border-color: #9fa78e;
+}
+.reference-photo-input {
+  margin-bottom: 16px;
+}
+.reference-photo-input .reference-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  margin: 8px 0 12px;
+  border-radius: 12px;
+  object-fit: contain;
+}
+.design-settings,
+.ai-helper-setup {
+  margin: 12px 0;
+}
+.design-settings summary,
+.ai-helper-setup summary {
+  cursor: pointer;
+  font-size: 13px;
+  padding: 8px 0;
+}
+.design-actions {
+  margin-top: 18px;
+}
+.design-actions .small-print {
+  margin-top: 8px;
+}
