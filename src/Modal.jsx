@@ -65,6 +65,9 @@ export function Modal({
   openProject,
   openProfile,
   openModal,
+  installPrompt,
+  installed,
+  onInstall,
 }) {
   const patterns = allPatterns(state);
   const yarnLinked =
@@ -684,6 +687,36 @@ export function Modal({
           </button>
         </form>
         <div className="settings-block">
+          <h3>Put it on an Android home screen</h3>
+          <p>
+            Add Loop &amp; Learn from Chrome for an app-like shortcut; it is not
+            a Play Store app. Projects and yarn stay saved in this browser on
+            this phone, with no sign-in or cross-device sync yet.
+          </p>
+          {installed ? (
+            <div className="info-box">
+              <strong>Loop &amp; Learn is installed</strong>
+              <p>Open it from the phone’s home screen or app list.</p>
+            </div>
+          ) : installPrompt ? (
+            <button className="button primary full" onClick={onInstall}>
+              Add to home screen
+            </button>
+          ) : (
+            <ol className="install-steps">
+              <li>Open this site in Chrome on the Android phone.</li>
+              <li>
+                Tap Chrome’s menu <strong>⋮</strong>, then choose{" "}
+                <strong>Install app</strong> or{" "}
+                <strong>Add to Home screen</strong>.
+              </li>
+              <li>
+                Confirm. Loop &amp; Learn will get an icon on the home screen.
+              </li>
+            </ol>
+          )}
+        </div>
+        <div className="settings-block">
           <h3>Your crochet profile</h3>
           <p>
             Update your crochet habits, stitches, preferences, terminology, and
@@ -716,8 +749,7 @@ export function Modal({
           <h3>About this first version</h3>
           <p>
             Choose a library pattern, organize your own, or save an idea or
-            photo reference. AI drafts require the connected server. Real
-            multi-user accounts and sync await the class’s database setup.
+            photo reference. AI drafts require the connected server.
           </p>
         </div>
       </>

@@ -2008,6 +2008,15 @@ textarea {
   line-height: 1.9;
   margin-bottom: 18px;
 }
+.install-steps {
+  padding-left: 20px;
+  color: var(--muted, #75806c);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.install-steps li + li {
+  margin-top: 6px;
+}
 .backup-import {
   margin-top: 10px;
 }

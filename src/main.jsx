@@ -111,6 +111,8 @@ function App() {
     [today, setToday] = useState(localDay),
     [stitchFilter, setStitchFilter] = useState("My stitches"),
     [difficulty, setDifficulty] = useState("All levels");
+  const [installPrompt, setInstallPrompt] = useState(null),
+    [installed, setInstalled] = useState(false);
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
@@ -135,7 +137,38 @@ function App() {
       document.removeEventListener("visibilitychange", updateDay);
     };
   }, []);
+  useEffect(() => {
+    const media = window.matchMedia("(display-mode: standalone)");
+    const updateInstalled = () =>
+      setInstalled(media.matches || navigator.standalone === true);
+    const captureInstallPrompt = (event) => {
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+    const markInstalled = () => {
+      setInstalled(true);
+      setInstallPrompt(null);
+    };
+    updateInstalled();
+    window.addEventListener("beforeinstallprompt", captureInstallPrompt);
+    window.addEventListener("appinstalled", markInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", captureInstallPrompt);
+      window.removeEventListener("appinstalled", markInstalled);
+    };
+  }, []);
   const notify = (t) => setToast(t);
+  const installApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    setInstallPrompt(null);
+    notify(
+      outcome === "accepted"
+        ? "Loop & Learn was added to your home screen."
+        : "You can add Loop & Learn from Chrome’s menu whenever you’re ready.",
+    );
+  };
   const go = (p) => {
     setPage(p);
     setSelected(null);
@@ -1572,6 +1605,9 @@ function App() {
           openProject={openProject}
           openProfile={() => setModal({ type: "profile" })}
           openModal={setModal}
+          installPrompt={installPrompt}
+          installed={installed}
+          onInstall={installApp}
         />
       )}
       <div className="toast-region" role="status" aria-live="polite">
