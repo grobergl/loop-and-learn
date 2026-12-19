@@ -1,6 +1,7 @@
 import { patternReplyRequest, importPatternReply } from "./pattern-import.js";
 import { detectStitches, libraryIds } from "./stitch-library.js";
-import React, { useState, useEffect, useId } from "react";
+import React, { useState, useEffect, useId, useRef } from "react";
+import { ReferencePhotoInput } from "./ReferencePhoto.jsx";
 import {
   Plus,
   ArrowLeft,
@@ -8,7 +9,6 @@ import {
   BookOpen,
   ClipboardPaste,
   Sparkles,
-  ImagePlus,
   Check,
   Trash2,
   AlertCircle,
@@ -610,10 +610,25 @@ export function CreateProject({
     [error, setError] = useState(""),
     [idea, setIdea] = useState(""),
     [image, setImage] = useState(null),
+    [photoBusy, setPhotoBusy] = useState(false),
     [busy, setBusy] = useState(false),
     [supplies, setSupplies] = useState(""),
     [connection, setConnection] = useState(false),
     [libraryLevel, setLibraryLevel] = useState("All levels");
+  const ideaRef = useRef(null);
+  // A described design is saved as a "photo" project when a picture is
+  // attached, so records keep the same source values as before.
+  const sourceFor = () =>
+    path === "idea" || path === "photo" ? (image ? "photo" : "idea") : path;
+  const addDetail = (label) => {
+    setIdea((v) => `${v.trimEnd()}${v.trim() ? "\n" : ""}${label}: `);
+    requestAnimationFrame(() => {
+      const el = ideaRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    });
+  };
   useEffect(() => {
     let alive = true;
     if (location.protocol !== "file:")
@@ -640,10 +655,10 @@ export function CreateProject({
       idea,
       level: draft.level,
       terminology: draft.terminology,
-      photo: path === "photo",
+      photo: !!image,
     });
     let shareData = { title: "Crochet pattern request", text: prompt };
-    if (path === "photo" && image) {
+    if (image) {
       try {
         const blob = await (await fetch(image)).blob();
         const file = new File([blob], "crochet-reference.jpg", {
@@ -656,7 +671,10 @@ export function CreateProject({
       }
     }
     try {
-      if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+      if (
+        navigator.share &&
+        (!navigator.canShare || navigator.canShare(shareData))
+      ) {
         await navigator.share(shareData);
         return;
       }
@@ -666,7 +684,7 @@ export function CreateProject({
     try {
       await navigator.clipboard.writeText(prompt);
       notify(
-        path === "photo" && !shareData.files
+        image && !shareData.files
           ? "Request copied. Open your AI chat and attach the reference photo."
           : "Request copied. Paste it into your AI chat.",
       );
@@ -679,12 +697,12 @@ export function CreateProject({
       idea,
       level: draft.level,
       terminology: draft.terminology,
-      photo: path === "photo",
+      photo: !!image,
     });
     try {
       await navigator.clipboard.writeText(prompt);
       notify(
-        path === "photo"
+        image
           ? "Request copied. Paste it into your ChatGPT Project and attach the reference photo."
           : "Request copied. Paste it into your ChatGPT Project.",
       );
@@ -717,7 +735,7 @@ export function CreateProject({
         ...d,
         ...data.pattern,
         id: d.id,
-        source: path,
+        source: sourceFor(),
         generated: true,
         terminology: data.pattern.terminology || "US",
       }));
@@ -733,25 +751,6 @@ export function CreateProject({
     } finally {
       setBusy(false);
     }
-  };
-  const upload = async (e) => {
-    setError("");
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(f.type) ||
-      f.size > 750000
-    ) {
-      setError("Choose a JPG, PNG, or WebP image smaller than 750 KB.");
-      return;
-    }
-    const data = await new Promise((res, rej) => {
-      const reader = new FileReader();
-      reader.onload = () => res(reader.result);
-      reader.onerror = rej;
-      reader.readAsDataURL(f);
-    });
-    setImage(data);
   };
   const next = () => {
     try {
@@ -783,7 +782,7 @@ export function CreateProject({
         instructions: parseInstructions(text),
         yards: materials.reduce((n, m) => n + m.yards, 0),
         terminology: draft.terminology || "US",
-        source: path,
+        source: sourceFor(),
         requirements: materials.map(({ role, yards, weight }) => ({
           role,
           yards,
@@ -837,7 +836,7 @@ export function CreateProject({
     return (
       <>
         <p className="modal-intro">
-          Four ways to begin. Your yarn, your ideas, your pace.
+          Three ways to begin. Your yarn, your ideas, your pace.
         </p>
         <div className="start-paths">
           {[
@@ -856,14 +855,8 @@ export function CreateProject({
             [
               "idea",
               Sparkles,
-              "Describe an idea",
-              "Create a brief and request an AI draft when connected.",
-            ],
-            [
-              "photo",
-              ImagePlus,
-              "Start from a picture",
-              "Save a reference photo and request a crochet interpretation.",
+              "Design something new",
+              "Describe it, add a picture if you have one, and get an AI draft.",
             ],
           ].map(([id, Icon, title, desc]) => (
             <button
@@ -947,109 +940,140 @@ export function CreateProject({
         </div>
       </>
     );
-  if (step === "inspiration")
+  if (step === "inspiration") {
+    const ready = !!idea.trim() && !photoBusy;
+    const shareButton = (className) => (
+      <button
+        className={className}
+        disabled={!ready}
+        onClick={sharePatternRequest}
+      >
+        Send to ChatGPT or another AI app
+      </button>
+    );
     return (
       <>
         <button className="text-link back" onClick={() => setStep("choose")}>
           <ArrowLeft size={14} /> Ways to start
         </button>
-        <h3>
-          {path === "photo"
-            ? "A picture to crochet from"
-            : "What are you dreaming of making?"}
-        </h3>
-        {path === "photo" && (
-          <>
-            <Field
-              label="Reference picture"
-              hint="JPG, PNG, or WebP up to 750 KB. The photo is saved with this project. It is sent to the AI service only if you request a draft."
-            >
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={upload}
-              />
-            </Field>
-            {image && (
-              <img
-                className="reference-photo"
-                src={image}
-                alt="Your crochet reference"
-              />
-            )}
-          </>
-        )}
+        <h3>What would you like to make?</h3>
         <Field
           label="Describe your project"
-          hint="Try the item, size, shape, colors, recipient, and any special details."
+          hint="Say what it is, about how big, the colors, and anything special. Tap a detail below to add it."
         >
           <textarea
-            rows={4}
+            ref={ideaRef}
+            rows={5}
             value={idea}
             onChange={(e) => setIdea(e.target.value)}
             placeholder="A small green dragon with cream wings, about 6 inches tall…"
           />
         </Field>
-        <div className="form-columns">
-          <Field label="Target difficulty">
-            <select
-              value={draft.level}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, level: e.target.value }))
-              }
-            >
-              {levels.map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Draft terminology">
-            <select
-              value={draft.terminology}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, terminology: e.target.value }))
-              }
-            >
-              <option>US</option>
-              <option>UK</option>
-            </select>
-          </Field>
+        <div className="detail-chips" role="group" aria-label="Add a detail">
+          {["Size", "Colors", "Who it's for", "Yarn I have", "Style"].map(
+            (label) => (
+              <button
+                key={label}
+                type="button"
+                className="detail-chip"
+                onClick={() => addDetail(label)}
+              >
+                <Plus size={13} /> {label}
+              </button>
+            ),
+          )}
         </div>
-        <div className="info-box">
-          <strong>
-            {connection
-              ? "AI draft service connected"
-              : "AI draft service not connected"}
-          </strong>
-          <p>
-            {connection
-              ? "Your description and selected image will be sent to the configured AI provider. Review the draft carefully; stitch counts and shaping may be wrong."
-              : "Generating instructions from an idea or image needs the AI server connection. You can save the reference and supply your own instructions now. No pattern is generated automatically."}
-          </p>
+        <ReferencePhotoInput
+          photo={image}
+          onChange={setImage}
+          onBusyChange={setPhotoBusy}
+        />
+        <details className="design-settings">
+          <summary>
+            Difficulty and terms: {draft.level} · {draft.terminology}
+          </summary>
+          <div className="form-columns">
+            <Field label="Target difficulty">
+              <select
+                value={draft.level}
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, level: e.target.value }))
+                }
+              >
+                {levels.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Draft terminology">
+              <select
+                value={draft.terminology}
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, terminology: e.target.value }))
+                }
+              >
+                <option>US</option>
+                <option>UK</option>
+              </select>
+            </Field>
+          </div>
+        </details>
+        <ErrorMessage error={error} />
+        <div className="design-actions">
+          {connection ? (
+            <>
+              <button
+                className="button primary full"
+                disabled={busy || !ready}
+                onClick={generate}
+              >
+                {busy ? "Creating a draft…" : "Generate an AI draft"}
+                <Sparkles size={16} />
+              </button>
+              <p className="small-print">
+                Your description{image ? " and picture" : ""} will be sent to
+                the configured AI provider. Review the draft carefully; stitch
+                counts and shaping may be wrong.
+              </p>
+            </>
+          ) : (
+            <>
+              {shareButton("button primary full")}
+              <p className="small-print">
+                Opens your phone’s share menu with the request
+                {image ? " and picture" : ""}. When the AI has written the
+                pattern, copy its whole reply, come back here, and choose Next.
+              </p>
+            </>
+          )}
         </div>
-        <button
-          className="button outline full spaced"
-          disabled={!idea.trim() || (path === "photo" && !image)}
-          onClick={sharePatternRequest}
-        >
-          Share request{path === "photo" ? " and photo" : ""} with an AI app
-        </button>
-        <button
-          className="button outline full spaced"
-          disabled={!idea.trim() || (path === "photo" && !image)}
-          onClick={copyPatternRequest}
-        >
-          Copy request for my ChatGPT Project
-        </button>
-        <p className="small-print">
-          Share opens Android’s app menu and may start a regular AI chat. To
-          use the saved ChatGPT Project, copy the request and paste it into a
-          new chat there; attach the picture separately. When the pattern is
-          ready, return here, paste the whole reply into “Paste a full AI
-          reply,” and choose “Organize reply into fields.”
-        </p>
         <details className="ai-helper-setup">
-          <summary>Set up a reusable pattern helper in ChatGPT</summary>
+          <summary>More ways to get a draft</summary>
+          {connection && shareButton("button outline full spaced")}
+          <button
+            className="button outline full spaced"
+            disabled={!ready}
+            onClick={copyPatternRequest}
+          >
+            Copy request for my ChatGPT Project
+          </button>
+          <p className="small-print">
+            Sharing may start a regular AI chat. To use the saved ChatGPT
+            Project, copy the request and paste it into a new chat there
+            {image ? "; attach the picture separately" : ""}.
+          </p>
+          {!connection && (
+            <>
+              <button className="button outline full spaced" disabled>
+                Generate an AI draft <Sparkles size={16} />
+              </button>
+              <p className="small-print">
+                Automatic drafts need the Loop & Learn AI server, which is not
+                connected. No pattern is generated automatically.
+              </p>
+            </>
+          )}
+          <strong>Set up a reusable pattern helper in ChatGPT</strong>
           <ol>
             <li>
               Download the instructions and create a ChatGPT Project called
@@ -1070,29 +1094,19 @@ export function CreateProject({
             Download ChatGPT Project instructions
           </a>
         </details>
-        <ErrorMessage error={error} />
-        <button
-          className="button primary full"
-          disabled={
-            !connection || busy || !idea.trim() || (path === "photo" && !image)
-          }
-          onClick={generate}
-        >
-          {busy ? "Creating a draft…" : "Generate an AI draft"}
-          <Sparkles size={16} />
-        </button>
         <button
           className="button outline full spaced"
-          disabled={path === "photo" && !image}
+          disabled={photoBusy}
           onClick={() => {
             setDraft((d) => ({ ...d, setup: idea, name: d.name || "" }));
             setStep("draft");
           }}
         >
-          Continue with my own instructions <ArrowRight size={15} />
+          Next: paste the AI reply or write my own <ArrowRight size={15} />
         </button>
       </>
     );
+  }
   if (step === "draft")
     return (
       <>
