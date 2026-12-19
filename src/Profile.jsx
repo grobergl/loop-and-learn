@@ -378,7 +378,7 @@ export function ProfileSetup({ state, setState, close, notify }) {
       </div>
       <p className="small-print">
         This profile is saved in this browser. Separate sign-ins and
-        cross-device profiles will need the class’s account/database connection.
+        Cross-device profiles are not available in this version.
       </p>
     </>
   );

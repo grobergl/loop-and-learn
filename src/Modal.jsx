@@ -197,7 +197,7 @@ export function Modal({
           ))}
         </div>
         <p className="small-print">
-          Original classroom sample. Not independently test-crocheted; check
+          Built-in pattern sample. Not independently test-crocheted; check
           gauge and fit. All instructions use US terminology. You can adjust the
           yarn estimate when starting.
         </p>
