@@ -10,19 +10,23 @@ cross-device sync are future work.
 
 ## Current gift work
 
-Draft PR #7: https://github.com/grobergl/loop-and-learn/pull/7
+PR #7, https://github.com/grobergl/loop-and-learn/pull/7, was merged by the
+maker on December 18, 2026.
 
-The draft adds Android web-app metadata/icons, an Android share-sheet handoff
+It added Android web-app metadata and icons, an Android share-sheet handoff
 for pattern prompts and photos when supported, a separate copy path for the
 ChatGPT Project workflow, a downloadable ChatGPT Project instruction guide,
 and clearer pattern-import cleanup. The pattern prompt offers a quick draft
 with stated assumptions or a guided process that asks one question at a time.
 
-The current PR contains source and public assets. It is not merged or live.
-Generated `docs/` output has not yet been added to the PR, so the public Pages
-site remains unchanged. Both `npm run build` and `npm run build:pages` passed
-locally. Feature tests were not run. Android sharing/install have not been
-verified on a physical phone. Do not say the PWA is live or phone-tested.
+The public Pages deployment was verified after the merge. Actual Android
+install and sharing still need a physical-phone check.
+
+The current local follow-up adds an install button when Chrome offers one and
+steps for installing from Chrome's menu otherwise. It also removes an
+outdated class reference in Settings. This follow-up passed `npm run build`;
+feature tests were not run, and the new install flow has not been deployed or
+checked on a physical Android phone.
 
 ## AI pattern workflow
 
