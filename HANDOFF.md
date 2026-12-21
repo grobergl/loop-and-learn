@@ -1,4 +1,4 @@
-# Loop & Learn handoff
+# Stitchbook handoff (formerly Loop & Learn)
 
 ## Product goal
 
@@ -7,6 +7,15 @@ maker wants to use it from an Android Home Screen, primarily to choose or
 create crochet patterns, manage yarn, and track projects. For the first gift
 version, studio data stays in one browser on one device. Account login and
 cross-device sync are future work.
+
+## Stitchbook redesign (Dec 2026)
+
+Part 1 (this change): new look (Plus Jakarta Sans, plum/green), rem-based type
+with a 13px floor and a device text-size setting, new Home, and the tabbed
+project page (Work / Pattern / Yarn / Notes). Part 2 (planned): Idea notebook
+and "Write rows as I go". The Playwright feature specs still reference some
+old labels (for example "One stitch at a time", the old dashboard tiles) and
+need updating; they were not run for this change.
 
 ## Current gift work
 

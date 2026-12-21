@@ -1,4 +1,4 @@
-# Loop & Learn project instructions
+# Stitchbook project instructions (formerly Loop & Learn)
 
 ## Purpose and context
 
@@ -50,6 +50,10 @@ when instructions change. Row progress does not mean time or yarn progress.
 
 ## Interface and import expectations
 
+Phone-first project page: Work / Pattern / Yarn / Notes tabs, pinned Done and
+Undo, 17px phone body text, 13px minimum text, 44px minimum tap targets. Text
+size (default/large/xl) is a device setting in localStorage "stitchbook.textSize";
+keep studio data under the original "loop-and-learn.v1" key.
 Use fixed category icons everywhere: bunny/Plushies, shirt/Clothing,
 house/Home, bag/Accessories, shapes/Other. They are category symbols, not
 finished-project images. Keep the desktop profile accessible at short window

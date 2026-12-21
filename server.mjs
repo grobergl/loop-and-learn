@@ -105,6 +105,6 @@ createServer(async (req, res) => {
   }
 }).listen(port, host, () =>
   console.log(
-    `Loop & Learn at http://${host}:${port} — AI ${process.env.OPENAI_API_KEY ? "connected" : "not configured"}`,
+    `Stitchbook at http://${host}:${port} — AI ${process.env.OPENAI_API_KEY ? "connected" : "not configured"}`,
   ),
 );

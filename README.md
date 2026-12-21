@@ -1,4 +1,6 @@
-# Loop & Learn
+# Stitchbook
+
+(Formerly Loop & Learn.)
 
 [Open the website](https://grobergl.github.io/loop-and-learn/) · [Source repository](https://github.com/grobergl/loop-and-learn)
 
@@ -18,8 +20,32 @@ Browser storage for local HTML files varies by browser; keep exported backups.
 Clearing browser data removes locally saved work. Reference pictures use
 storage too; the app reports save failures rather than claiming success.
 
-New project is available from the dashboard, project list, an open project,
-and the pattern library.
+New project is available from Home, the project list, and the pattern library.
+
+## Working on a project (phone-first)
+
+An open project has four tabs: **Work**, **Pattern**, **Yarn**, and **Notes**.
+
+- **Work** shows the current row or round in large type, its stitch count when
+  the pattern gives one, the stitch abbreviations used, and the next two steps.
+  **Done** (pinned at the bottom) checks off the current step; **Undo** unchecks
+  the most recent one. Multi-piece patterns show a piece picker and keep their
+  in-order rule. When everything is checked, the button becomes Finish project.
+- **Pattern** lists every step with large check circles. Leading finished steps
+  fold into one "Rounds 1–5 done" line. Setup, finishing, and the pattern's
+  stitches (with Learn / I know this stitch) are here.
+- **Yarn** holds materials, reservations, hook, supplies, and any reference
+  picture. **Notes** saves as you type.
+
+Home shows the most recently worked project first, other active projects, a
+yarn shortfall alert, delivery reminders, and pattern suggestions. New makers
+are still invited to set up a crochet profile (habits, stitches they know,
+terminology).
+
+**Text size** (Studio settings): Default, Large, or Extra large. It scales text
+across the app, is saved on this device only, and is not part of backups.
+Saved studio data keeps its original browser storage key, so renaming the app
+does not lose projects.
 
 ## Three ways to start
 

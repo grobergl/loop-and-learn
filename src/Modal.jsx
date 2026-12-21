@@ -53,6 +53,7 @@ import { PatternArt } from "./art";
 import { Empty, download } from "./ui";
 import { pendingYards } from "./purchases.js";
 import { YarnPhotoInput } from "./YarnPhoto.jsx";
+import { TEXT_SIZES, readTextSize, saveTextSize } from "./text-size.js";
 import { PurchaseForm, PurchaseHistory, DeliveryForm } from "./Purchases.jsx";
 const uid = () => crypto.randomUUID();
 export function Modal({
@@ -197,9 +198,9 @@ export function Modal({
           ))}
         </div>
         <p className="small-print">
-          Built-in pattern sample. Not independently test-crocheted; check
-          gauge and fit. All instructions use US terminology. You can adjust the
-          yarn estimate when starting.
+          Built-in pattern sample. Not independently test-crocheted; check gauge
+          and fit. All instructions use US terminology. You can adjust the yarn
+          estimate when starting.
         </p>
         <button className="button primary full" onClick={() => startProject(p)}>
           Make this project <ArrowRight size={16} />
@@ -556,7 +557,7 @@ export function Modal({
               className="button primary full"
               onClick={() => {
                 download(
-                  "Loop & Learn — Shopping list\n\n" +
+                  "Stitchbook — Shopping list\n\n" +
                     list
                       .map(
                         (y) =>
@@ -686,16 +687,17 @@ export function Modal({
             Save studio name
           </button>
         </form>
+        <TextSizeSetting />
         <div className="settings-block">
           <h3>Put it on an Android home screen</h3>
           <p>
-            Add Loop &amp; Learn from Chrome for an app-like shortcut; it is not
-            a Play Store app. Projects and yarn stay saved in this browser on
-            this phone, with no sign-in or cross-device sync yet.
+            Add Stitchbook from Chrome for an app-like shortcut; it is not a
+            Play Store app. Projects and yarn stay saved in this browser on this
+            phone, with no sign-in or cross-device sync yet.
           </p>
           {installed ? (
             <div className="info-box">
-              <strong>Loop &amp; Learn is installed</strong>
+              <strong>Stitchbook is installed</strong>
               <p>Open it from the phone’s home screen or app list.</p>
             </div>
           ) : installPrompt ? (
@@ -710,9 +712,7 @@ export function Modal({
                 <strong>Install app</strong> or{" "}
                 <strong>Add to Home screen</strong>.
               </li>
-              <li>
-                Confirm. Loop &amp; Learn will get an icon on the home screen.
-              </li>
+              <li>Confirm. Stitchbook will get an icon on the home screen.</li>
             </ol>
           )}
         </div>
@@ -774,7 +774,7 @@ export function Modal({
     >
       <div className="modal-header">
         <div>
-          <span className="eyebrow">LOOP & LEARN</span>
+          <span className="eyebrow">STITCHBOOK</span>
           <h2>{title}</h2>
         </div>
         <button
@@ -819,7 +819,7 @@ function BackupImport({ setState, notify, close }) {
               if (!valid(s)) throw Error();
               setPending(s);
             } catch {
-              setError("That file is not a valid Loop & Learn backup.");
+              setError("That file is not a valid Stitchbook backup.");
             }
           }}
         />
@@ -845,5 +845,38 @@ function BackupImport({ setState, notify, close }) {
         </div>
       )}
     </div>
+  );
+}
+
+function TextSizeSetting() {
+  const [size, setSize] = useState(readTextSize);
+  return (
+    <fieldset className="settings-block sb-size-fieldset">
+      <legend>
+        <h3>Text size</h3>
+      </legend>
+      <p>Larger sizes help when the phone is propped up across the table.</p>
+      <div className="sb-size-options">
+        {TEXT_SIZES.map((option) => (
+          <label className="sb-size-option" key={option.id}>
+            <input
+              type="radio"
+              name="text-size"
+              value={option.id}
+              checked={size === option.id}
+              onChange={() => setSize(saveTextSize(option.id))}
+            />
+            <span>
+              <strong>{option.name}</strong>
+              <small>{option.note}</small>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="small-print">
+        Saved on this device. Your phone’s own text size still applies on top of
+        this.
+      </p>
+    </fieldset>
   );
 }

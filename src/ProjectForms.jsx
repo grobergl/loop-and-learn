@@ -1068,7 +1068,7 @@ export function CreateProject({
                 Generate an AI draft <Sparkles size={16} />
               </button>
               <p className="small-print">
-                Automatic drafts need the Loop & Learn AI server, which is not
+                Automatic drafts need the Stitchbook AI server, which is not
                 connected. No pattern is generated automatically.
               </p>
             </>
@@ -1082,7 +1082,7 @@ export function CreateProject({
             <li>
               Copy the instructions from the file into the Project’s settings.
               They guide ChatGPT to ask about assumptions, check stitch counts,
-              and return a pattern Loop & Learn can organize.
+              and return a pattern Stitchbook can organize.
             </li>
             <li>
               Use Share to invite him if your account allows it. If sharing is
