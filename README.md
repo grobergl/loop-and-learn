@@ -32,7 +32,7 @@ An open project has four tabs: **Work**, **Pattern**, **Yarn**, and **Notes**.
   the most recent one. Multi-piece patterns show a piece picker and keep their
   in-order rule. When everything is checked, the button becomes Finish project.
 - **Pattern** lists every step with large check circles. Leading finished steps
-  fold into one "Rounds 1–5 done" line. Setup, finishing, and the pattern's
+  fold into one "Rounds 1–4 done" line. Setup, finishing, and the pattern's
   stitches (with Learn / I know this stitch) are here.
 - **Yarn** holds materials, reservations, hook, supplies, and any reference
   picture. **Notes** saves as you type.

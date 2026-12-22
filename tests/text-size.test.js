@@ -25,7 +25,14 @@ test("text size is applied to the root element only when not default", () => {
 });
 
 test("broken storage falls back to default", () => {
-  const broken = { getItem() { throw Error("blocked"); }, setItem() { throw Error("full"); } };
+  const broken = {
+    getItem() {
+      throw Error("blocked");
+    },
+    setItem() {
+      throw Error("full");
+    },
+  };
   assert.equal(readTextSize(broken), "default");
   assert.equal(saveTextSize("large", broken), "large");
 });

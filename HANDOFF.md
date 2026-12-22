@@ -13,9 +13,11 @@ cross-device sync are future work.
 Part 1 (this change): new look (Plus Jakarta Sans, plum/green), rem-based type
 with a 13px floor and a device text-size setting, new Home, and the tabbed
 project page (Work / Pattern / Yarn / Notes). Part 2 (planned): Idea notebook
-and "Write rows as I go". The Playwright feature specs still reference some
-old labels (for example "One stitch at a time", the old dashboard tiles) and
-need updating; they were not run for this change.
+and "Write rows as I go". New studios start empty (freshState); browser
+specs seed the sample studio through tests/fixtures.js, and
+tests/fresh-start.spec.js covers a real first launch. All 27 browser specs and
+37 unit tests pass (run `npx vite --port 5173 --host 127.0.0.1`, then
+`npx playwright test`).
 
 ## Current gift work
 

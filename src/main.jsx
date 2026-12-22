@@ -344,9 +344,10 @@ function App() {
     );
   };
   function Dashboard() {
-    const ordered = [...active].sort(
-      (a, b) => (b.lastWorkedAt || 0) - (a.lastWorkedAt || 0),
-    );
+    // Most recently worked first; a project never worked on counts from the
+    // day it was started.
+    const recency = (p) => p.lastWorkedAt || Date.parse(p.created) || 0;
+    const ordered = [...active].sort((a, b) => recency(b) - recency(a));
     const lead = ordered[0],
       others = ordered.slice(1);
     const leadInfo = lead && stepInfo(lead);
@@ -534,14 +535,14 @@ function App() {
               ))}
           </div>
         </section>
-        <nav className="sb-quick-links" aria-label="More">
+        <div className="sb-quick-links" role="group" aria-label="More">
           <button onClick={() => go("Yarn stash")}>
             <Layers size={18} /> Yarn stash
           </button>
           <button onClick={() => go("Stitch library")}>
             <GraduationCap size={18} /> Stitch guides
           </button>
-        </nav>
+        </div>
       </div>
     );
   }
@@ -923,12 +924,14 @@ function App() {
         )}
       </div>
     );
+    // Fold finished steps from the start, but keep the most recently
+    // finished one visible so a step never vanishes as it is checked.
     const prefixDone = hasPieces
       ? 0
       : (() => {
           let k = 0;
           while (k < steps.length && p.done.includes(k)) k++;
-          return k;
+          return Math.max(0, k - 1);
         })();
     const collapse = !hasPieces && prefixDone >= 2 && !showDoneSteps;
     const patternTab = (
@@ -1222,6 +1225,7 @@ function App() {
           {isActive && (
             <button
               className="sb-text-button"
+              aria-label="Edit project"
               onClick={() => setModal({ type: "editProject", project: p })}
             >
               <Pencil size={16} /> Edit

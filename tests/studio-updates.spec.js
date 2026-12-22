@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures.js";
 test.beforeEach(async ({ page }) => {
   await page.goto("http://127.0.0.1:5173");
 });
@@ -56,8 +56,19 @@ test("category icons update immediately and are consistent on the saved project 
     .click();
   await page.getByRole("button", { name: "Start my project" }).click();
   await expect(
-    page.locator(".summary-art [data-project-icon]"),
+    page.getByRole("heading", { name: "A winter hat", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: /^My projects/ })
+    .click();
+  await expect(
+    page
+      .locator(".project-card")
+      .filter({ hasText: "A winter hat" })
+      .locator("[data-project-icon]"),
   ).toHaveAttribute("data-project-icon", "Shirt");
+
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Patterns", exact: true })
@@ -95,6 +106,10 @@ test("a shell/bobble project grows the library and lets the maker choose learnin
     page.getByRole("heading", { name: "A new stitch to try?" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Start my project" }).click();
+  await page
+    .getByRole("navigation", { name: "Project sections" })
+    .getByRole("button", { name: "Pattern", exact: true })
+    .click();
   await page
     .getByRole("button", { name: "Learn Bobble stitch", exact: true })
     .click();
