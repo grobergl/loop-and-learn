@@ -54,6 +54,12 @@ Phone-first project page: Work / Pattern / Yarn / Notes tabs, pinned Done and
 Undo, 17px phone body text, 13px minimum text, 44px minimum tap targets. Text
 size (default/large/xl) is a device setting in localStorage "stitchbook.textSize";
 keep studio data under the original "loop-and-learn.v1" key.
+Idea notebook: state.ideas ({id, text, photo?, created, projectId?}); photos use
+the yarn-photo resize/validation. A "write as you go" project has writing:true
+and may have zero instructions only while writing and active; every other
+pattern (and every library pattern) still needs at least one. Done writing
+saves the snapshot to customPatterns. state.customStitchShortcuts are typing
+shortcuts, never catalogue stitches.
 Use fixed category icons everywhere: bunny/Plushies, shirt/Clothing,
 house/Home, bag/Accessories, shapes/Other. They are category symbols, not
 finished-project images. Keep the desktop profile accessible at short window

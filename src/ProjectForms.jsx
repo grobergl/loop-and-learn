@@ -2,6 +2,7 @@ import { patternReplyRequest, importPatternReply } from "./pattern-import.js";
 import { detectStitches, libraryIds } from "./stitch-library.js";
 import React, { useState, useEffect, useId, useRef } from "react";
 import { ReferencePhotoInput } from "./ReferencePhoto.jsx";
+import { ideaTitle } from "./ideas.js";
 import {
   Plus,
   ArrowLeft,
@@ -589,16 +590,41 @@ export function CreateProject({
   notify,
   openProject,
   initialPattern,
+  fromIdea,
+  mode,
 }) {
-  const [step, setStep] = useState(initialPattern ? "materials" : "choose"),
-    [path, setPath] = useState(initialPattern ? "library" : null),
+  const writing = mode === "write" && !!fromIdea;
+  const [step, setStep] = useState(
+      initialPattern
+        ? "materials"
+        : fromIdea
+          ? writing
+            ? "writeSetup"
+            : "inspiration"
+          : "choose",
+    ),
+    [path, setPath] = useState(
+      initialPattern
+        ? "library"
+        : fromIdea
+          ? writing
+            ? "write"
+            : "idea"
+          : null,
+    ),
     [draft, setDraft] = useState(() =>
       initialPattern
         ? structuredClone({
             ...initialPattern,
             terminology: initialPattern.terminology || "US",
           })
-        : base(),
+        : fromIdea
+          ? {
+              ...base(),
+              name: writing ? ideaTitle(fromIdea.text) : "",
+              source: writing ? "write" : "idea",
+            }
+          : base(),
     ),
     [text, setText] = useState(() =>
       initialPattern ? instructionsText(initialPattern) : "",
@@ -608,8 +634,8 @@ export function CreateProject({
       initialPattern ? makeMaterials(state, initialPattern) : [],
     ),
     [error, setError] = useState(""),
-    [idea, setIdea] = useState(""),
-    [image, setImage] = useState(null),
+    [idea, setIdea] = useState(fromIdea?.text || ""),
+    [image, setImage] = useState(fromIdea?.photo || null),
     [photoBusy, setPhotoBusy] = useState(false),
     [busy, setBusy] = useState(false),
     [supplies, setSupplies] = useState(""),
@@ -620,6 +646,8 @@ export function CreateProject({
   // attached, so records keep the same source values as before.
   const sourceFor = () =>
     path === "idea" || path === "photo" ? (image ? "photo" : "idea") : path;
+  const backToMaterialsSource = () =>
+    setStep(path === "write" ? "writeSetup" : "draft");
   const addDetail = (label) => {
     setIdea((v) => `${v.trimEnd()}${v.trim() ? "\n" : ""}${label}: `);
     requestAnimationFrame(() => {
@@ -779,7 +807,7 @@ export function CreateProject({
       const pat = {
         ...draft,
         name: draft.name.trim(),
-        instructions: parseInstructions(text),
+        instructions: path === "write" ? [] : parseInstructions(text),
         yards: materials.reduce((n, m) => n + m.yards, 0),
         terminology: draft.terminology || "US",
         source: sourceFor(),
@@ -789,10 +817,11 @@ export function CreateProject({
           weight,
         })),
       };
-      if (!pat.instructions.length)
+      if (path !== "write" && !pat.instructions.length)
         throw Error("Add at least one instruction.");
       const id = uid(),
-        custom = path !== "library",
+        // A pattern being written joins the library when writing is done.
+        custom = path !== "library" && path !== "write",
         savedPattern = { ...pat };
       const project = {
         id,
@@ -815,6 +844,8 @@ export function CreateProject({
         additionalSupplies: supplies,
         referenceImage: image,
         idea,
+        ...(path === "write" ? { writing: true } : {}),
+        ...(fromIdea ? { ideaId: fromIdea.id } : {}),
         created: new Date().toISOString(),
       };
       setState((s) => ({
@@ -823,11 +854,20 @@ export function CreateProject({
           ? [...(s.customPatterns || []), savedPattern]
           : s.customPatterns || [],
         projects: [...s.projects, project],
+        ideas: fromIdea
+          ? (s.ideas || []).map((i) =>
+              i.id === fromIdea.id ? { ...i, projectId: id } : i,
+            )
+          : s.ideas,
         skillLibraryIds: [...new Set([...libraryIds(s), ...pat.stitches])],
       }));
       close();
       openProject(id);
-      notify("Your project is ready. Make it your own.");
+      notify(
+        path === "write"
+          ? `Your project is ready. Write ${draft.unit} 1 when you've made it.`
+          : "Your project is ready. Make it your own.",
+      );
     } catch (e) {
       setError(e.message);
     }
@@ -1107,6 +1147,103 @@ export function CreateProject({
       </>
     );
   }
+  if (step === "writeSetup")
+    return (
+      <>
+        <p className="sb-muted">
+          You'll write each {draft.unit} as you crochet it. Set the basics now;
+          everything can be changed later in Edit project.
+        </p>
+        <Field label="Pattern name">
+          <input
+            value={draft.name}
+            maxLength={100}
+            onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
+          />
+        </Field>
+        <fieldset className="sb-segmented">
+          <legend>Working in</legend>
+          {["round", "row"].map((unit) => (
+            <label key={unit} className={draft.unit === unit ? "active" : ""}>
+              <input
+                type="radio"
+                name="write-unit"
+                value={unit}
+                checked={draft.unit === unit}
+                onChange={() => setDraft((d) => ({ ...d, unit }))}
+              />
+              {unit === "round" ? "Rounds" : "Rows"}
+            </label>
+          ))}
+        </fieldset>
+        <div className="form-columns">
+          <Field label="Category">
+            <select
+              value={draft.category}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, category: e.target.value }))
+              }
+            >
+              {["Plushies", "Clothing", "Home", "Accessories", "Other"].map(
+                (c) => (
+                  <option key={c}>{c}</option>
+                ),
+              )}
+            </select>
+          </Field>
+          <Field label="Hook size">
+            <input
+              value={draft.hook}
+              maxLength={20}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, hook: e.target.value }))
+              }
+            />
+          </Field>
+          <Field label="Yarn weight">
+            <select
+              value={draft.weight}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, weight: e.target.value }))
+              }
+            >
+              {weights.map((w) => (
+                <option key={w}>{w}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Terminology">
+            <select
+              value={draft.terminology}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, terminology: e.target.value }))
+              }
+            >
+              <option>US</option>
+              <option>UK</option>
+            </select>
+          </Field>
+        </div>
+        <ErrorMessage error={error} />
+        <button
+          className="button primary full"
+          onClick={() => {
+            if (!draft.name.trim()) {
+              setError("Give the pattern a name.");
+              return;
+            }
+            setError("");
+            setName((n) => n || draft.name.trim());
+            setMaterials((ms) =>
+              ms.length ? ms : makeMaterials(state, draft),
+            );
+            setStep("materials");
+          }}
+        >
+          Choose colors and materials <ArrowRight size={16} />
+        </button>
+      </>
+    );
   if (step === "draft")
     return (
       <>
@@ -1151,9 +1288,10 @@ export function CreateProject({
       <button
         type="button"
         className="text-link back"
-        onClick={() => setStep("draft")}
+        onClick={backToMaterialsSource}
       >
-        <Scissors size={14} /> Edit pattern instructions
+        <Scissors size={14} />{" "}
+        {path === "write" ? "Edit pattern basics" : "Edit pattern instructions"}
       </button>
       <div className="start-pattern">
         <PatternArt
@@ -1165,8 +1303,9 @@ export function CreateProject({
           <strong>{draft.name}</strong>
           <small>
             {draft.level} · {draft.terminology || "US"} terminology ·{" "}
-            {draft.instructions.length || parseInstructions(text).length}{" "}
-            {draft.unit}s
+            {path === "write"
+              ? `${draft.unit}s written as you go`
+              : `${draft.instructions.length || parseInstructions(text).length} ${draft.unit}s`}
           </small>
         </div>
       </div>
