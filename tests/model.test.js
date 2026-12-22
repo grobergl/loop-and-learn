@@ -52,3 +52,12 @@ test("remaining projects can become short after actual use exceeds estimate", ()
   assert.equal(reserved(next, "y1"), 120);
   assert.equal(shortages(next).find((y) => y.id === "y1").short, 10);
 });
+
+test("a fresh studio has the library but no projects, yarn, or known stitches", async () => {
+  const { freshState } = await import("../src/data.js");
+  const s = freshState();
+  assert.deepEqual(s.projects, []);
+  assert.deepEqual(s.yarn, []);
+  assert.deepEqual(s.skills, {});
+  assert.deepEqual(s.saved, []);
+});

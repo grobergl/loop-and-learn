@@ -1,6 +1,11 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures.js";
 const go = async (page, name) =>
   page.getByRole("navigation").getByRole("button", { name }).click();
+const tab = (page, name) =>
+  page
+    .getByRole("navigation", { name: "Project sections" })
+    .getByRole("button", { name, exact: true })
+    .click();
 const snapshot = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("loop-and-learn.v1")));
 test.beforeEach(async ({ page }) => {
@@ -44,10 +49,12 @@ test("paste, organize and edit a multi-color project; require progress reset and
   await expect(
     page.getByRole("heading", { name: "Frog for a friend", exact: true }),
   ).toBeVisible();
+  await tab(page, "Pattern");
   await page.getByRole("checkbox").first().check();
   await page.reload();
   await go(page, "My projects");
   await page.getByRole("button", { name: /Frog for a friend/ }).click();
+  await tab(page, "Pattern");
   await expect(page.getByRole("checkbox").first()).toBeChecked();
   await page.getByRole("button", { name: "Edit project" }).click();
   await page
@@ -72,7 +79,10 @@ test("paste, organize and edit a multi-color project; require progress reset and
   expect(p.done).toHaveLength(0);
   expect(s.customPatterns[0].instructions).toHaveLength(3);
   expect(p.materials.map((m) => m.yarnId)).toEqual(["y1", "y3"]);
-  for (const c of await page.getByRole("checkbox").all()) await c.check();
+  await tab(page, "Pattern");
+  const open = page.locator(".sb-steps input[type=checkbox]:not(:checked)");
+  while (await open.count()) await open.first().check();
+  await tab(page, "Work");
   await page.getByRole("button", { name: "Finish project" }).click();
   await page.getByRole("spinbutton").nth(0).fill("25");
   await page.getByRole("spinbutton").nth(1).fill("35");
@@ -127,6 +137,10 @@ test("profile accepts unfinished-project habits, optional supplies and UK-first 
   expect(s.profile.terminology).toBe("UK");
   await go(page, "My projects");
   await page.getByRole("button", { name: /Coasters for my corner/ }).click();
+  // The Work tab shows the current round in the maker's terms first.
+  await expect(page.locator(".sb-current-text")).toContainText("(4 dc, inc)");
+  await tab(page, "Pattern");
+  await page.getByRole("button", { name: /done.*Show$/ }).click();
   await expect(page.locator(".round-text").first()).toContainText(
     "6 dc into a magic ring.",
   );
@@ -149,6 +163,7 @@ test("picture reference can become an editable project without claiming AI is co
   await page
     .getByRole("textbox", { name: "Describe your project" })
     .fill("A small green frog");
+  await page.getByText("More ways to get a draft").click();
   await expect(
     page.getByRole("button", { name: "Generate an AI draft" }),
   ).toBeDisabled();
@@ -171,6 +186,7 @@ test("picture reference can become an editable project without claiming AI is co
   expect(p.referenceImage).toContain("data:image/jpeg;base64,");
   expect(p.idea).toBe("A small green frog");
   expect(p.pattern.source).toBe("photo");
+  await tab(page, "Yarn");
   await expect(
     page.getByRole("img", { name: "Reference for Photo frog" }),
   ).toBeVisible();
@@ -324,7 +340,7 @@ test("old backup restoration keeps the existing projects and upgrades the saved 
   expect(restored.projects).toEqual(old.projects);
   expect(restored.yarn).toEqual(old.yarn);
 });
-test("project list, open project, and pattern library all offer project creation", async ({
+test("Home, project list, and pattern library all offer project creation", async ({
   page,
 }) => {
   await go(page, "My projects");
@@ -343,7 +359,16 @@ test("project list, open project, and pattern library all offer project creation
   await expect(
     page.getByRole("heading", { name: "Created from projects", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "New project", exact: true }).click();
+  // An open project keeps its screen for the work itself; New project lives
+  // on Home, the project list, and the pattern library.
+  await expect(
+    page.getByRole("button", { name: "New project", exact: true }),
+  ).toHaveCount(0);
+  await go(page, "Home");
+  await page
+    .getByRole("button", { name: "New project", exact: true })
+    .first()
+    .click();
   for (const name of [
     /Choose a pattern/,
     /Paste my pattern/,
@@ -359,9 +384,12 @@ test("project list, open project, and pattern library all offer project creation
     page.getByRole("dialog").getByRole("button", { name: /Paste my pattern/ }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Close dialog" }).click();
-  await go(page, "My projects");
-  await page.getByRole("button", { name: /Created from projects/ }).click();
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "My projects" })
+    .click();
   await page.getByRole("button", { name: "New project", exact: true }).click();
   await expect(
     page

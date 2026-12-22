@@ -1,13 +1,13 @@
 {
   "id": "./",
-  "name": "Loop & Learn — Crochet companion",
-  "short_name": "Loop & Learn",
+  "name": "Stitchbook — Crochet projects",
+  "short_name": "Stitchbook",
   "description": "Plan crochet projects, organize yarn, and follow patterns.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f5ef",
-  "theme_color": "#f7f5ef",
+  "background_color": "#faf9f7",
+  "theme_color": "#faf9f7",
   "icons": [
     {
       "src": "./loop-learn-icon-192.png",

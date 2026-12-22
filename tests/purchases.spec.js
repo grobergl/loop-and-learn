@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures.js";
 
 test.use({ timezoneId: "America/Denver" });
 const snapshot = (page) =>
@@ -75,11 +75,9 @@ test("an empty stash can purchase a new yarn in skeins without a separate Add ya
   await page.getByRole("dialog").evaluate((d) => {
     d.scrollTop = 0;
   });
-  await page
-    .getByRole("dialog")
-    .screenshot({
-      path: test.info().outputPath("new-yarn-purchase-mobile.png"),
-    });
+  await page.getByRole("dialog").screenshot({
+    path: test.info().outputPath("new-yarn-purchase-mobile.png"),
+  });
   expect(
     await page
       .getByRole("dialog")

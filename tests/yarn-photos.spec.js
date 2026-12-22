@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures.js";
 
 const snapshot = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("loop-and-learn.v1")));
