@@ -21,7 +21,7 @@ tests/fresh-start.spec.js covers a real first launch. All 31 browser specs and
 
 ## Current gift work
 
-PR #7, https://github.com/grobergl/loop-and-learn/pull/7, was merged by the
+PR #7, https://github.com/grobergl/stitchbook/pull/7, was merged by the
 maker on December 18, 2026.
 
 It added Android web-app metadata and icons, an Android share-sheet handoff
@@ -30,14 +30,14 @@ ChatGPT Project workflow, a downloadable ChatGPT Project instruction guide,
 and clearer pattern-import cleanup. The pattern prompt offers a quick draft
 with stated assumptions or a guided process that asks one question at a time.
 
-The public Pages deployment was verified after the merge. Actual Android
-install and sharing still need a physical-phone check.
+The public Pages deployment was verified after that merge. The app now lives at
+https://grobergl.github.io/stitchbook/ (the repository was renamed from
+loop-and-learn).
 
-The current local follow-up adds an install button when Chrome offers one and
-steps for installing from Chrome's menu otherwise. It also removes an
-outdated class reference in Settings. This follow-up passed `npm run build`;
-feature tests were not run, and the new install flow has not been deployed or
-checked on a physical Android phone.
+An install button appears in Settings when Chrome offers one, with steps for
+installing from Chrome's menu otherwise. This is included in the 3.1.0 build in
+`docs/` (#14). Still to do: confirm the live site serves 3.1.0, then check
+installing and sharing on a physical Android phone.
 
 ## AI pattern workflow
 
@@ -45,7 +45,7 @@ The app prepares an import-formatted prompt. The maker can share prompt/photo
 through Android's share sheet or copy the request and paste it into a ChatGPT
 Project. Sharing to ChatGPT may start a regular chat instead of the saved
 Project; the copied prompt includes the essential workflow instructions. The
-maker returns the full response to Loop & Learn's full-pattern importer, which
+maker returns the full response to Stitchbook's full-pattern importer, which
 separates pattern details, materials, setup, numbered instructions, and
 finishing. Review the imported fields. AI drafts are untested; the prompt can
 encourage arithmetic checks but cannot guarantee a correct pattern.
