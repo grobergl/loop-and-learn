@@ -25,8 +25,10 @@ tests/fresh-start.spec.js covers a real first launch. All 31 browser specs and
 Worker (`worker/`), protected by a passcode. Drafts arrive as a fixed form, the
 stitch math is checked, and multi-piece projects get one checklist per piece.
 Piece steps can be edited before saving and in Edit project. Tests use a mocked
-provider. Still to do: deploy the Worker (`worker/SETUP.md`), make one real
-draft, and set DEFAULT_HELPER_URL in `src/ai-connection.js` to its address.
+provider. The Worker is deployed at https://stitchbook-ai.lucyalevie.workers.dev
+(DEFAULT_HELPER_URL in `src/ai-connection.js`) and its setup page reported both
+secrets set on December 22, 2026. Still to do: make one real draft from the
+live site, then connect on the Android phone.
 
 ## Current gift work
 

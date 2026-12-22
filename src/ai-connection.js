@@ -1,8 +1,9 @@
 // The private AI helper's address and passcode. Saved on this device only:
 // never part of studio data or backups.
 const KEY = "stitchbook.aiHelper";
-// Filled in once the helper is deployed, so only the passcode must be typed.
-export const DEFAULT_HELPER_URL = "";
+// Prefilled in settings, so only the passcode must be typed. Not a secret.
+export const DEFAULT_HELPER_URL =
+  "https://stitchbook-ai.lucyalevie.workers.dev";
 
 export function cleanHelperUrl(value) {
   let url;
