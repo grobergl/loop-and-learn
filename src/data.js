@@ -561,6 +561,21 @@ export const patterns = [
     ],
   },
 ];
+// What a brand-new studio starts with: the pattern library (built in) and
+// nothing else. No projects in progress, no yarn, no stitches pre-marked;
+// the crochet profile asks which stitches the maker knows.
+export function freshState() {
+  return {
+    version: 1,
+    maker: "Maker",
+    saved: [],
+    skills: {},
+    yarn: [],
+    projects: [],
+  };
+}
+
+// Sample studio used by tests and demos.
 export function initialState() {
   return {
     version: 1,

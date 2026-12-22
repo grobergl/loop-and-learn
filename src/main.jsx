@@ -45,7 +45,7 @@ import {
   ChevronDown,
   House,
 } from "lucide-react";
-import { stitches, initialState } from "./data";
+import { stitches, freshState } from "./data";
 import {
   allPatterns,
   projectPattern,
@@ -94,7 +94,7 @@ function load() {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (validateBackup(s)) return upgradeState(s);
   } catch {}
-  return upgradeState(initialState());
+  return upgradeState(freshState());
 }
 const uid = () => crypto.randomUUID();
 const cap = (t = "") => t.charAt(0).toUpperCase() + t.slice(1);
