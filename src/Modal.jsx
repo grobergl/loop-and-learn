@@ -564,7 +564,7 @@ export function Modal({
                           `${y.color} / ${y.name}\n${y.fiber}, ${y.weight}\nNeed at least ${y.short} additional yards${!y.unassigned && pendingYards(state, y.id) ? `\nAlready purchased, awaiting delivery: ${pendingYards(state, y.id)} yards (not yet in stock)` : ""}\n`,
                       )
                       .join("\n"),
-                  "loop-and-learn-shopping-list.txt",
+                  "stitchbook-shopping-list.txt",
                   "text/plain",
                 );
                 notify("Shopping list downloaded.");
@@ -736,7 +736,7 @@ export function Modal({
             onClick={() => {
               download(
                 JSON.stringify(state, null, 2),
-                "loop-and-learn-backup.json",
+                "stitchbook-backup.json",
               );
               notify("Studio backup downloaded.");
             }}
