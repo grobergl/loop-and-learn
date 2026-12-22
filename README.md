@@ -37,6 +37,18 @@ An open project has four tabs: **Work**, **Pattern**, **Yarn**, and **Notes**.
 - **Yarn** holds materials, reservations, hook, supplies, and any reference
   picture. **Notes** saves as you type.
 
+**Idea notebook (Home):** jot down a design idea or start from a photo
+(resized on the device, never sent anywhere unless you share it). Each idea
+can become a project two ways: **Get an AI pattern draft** opens Design
+something new with the idea and photo filled in; **Write rows as I go** sets up
+a project whose pattern is written one row or round at a time on the Work tab.
+The row writer has stitch shortcut buttons (common stitches, More stitches…,
+and the maker's own saved shortcuts), a numbers/symbols pad, a stitch counter,
+Same as last, and Undo (which puts the last step back in the box). Done writing
+turns it into a normal pattern and saves a copy to the pattern library. Ideas
+and own-stitch shortcuts are included in backups. Own-stitch shortcuts are
+typing aids only; they are not added to the stitch guide catalogue.
+
 Home shows the most recently worked project first, other active projects, a
 yarn shortfall alert, delivery reminders, and pattern suggestions. New makers
 are still invited to set up a crochet profile (habits, stitches they know,

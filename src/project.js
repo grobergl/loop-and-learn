@@ -3,6 +3,7 @@ import { validPurchase } from "./purchases.js";
 import { patterns as builtins, stitches } from "./data.js";
 import { weights } from "./yarn.js";
 import { validYarnPhoto } from "./yarn-photo.js";
+import { validIdea } from "./ideas.js";
 export { weights };
 export const levels = [
   "Beginner",
@@ -163,6 +164,8 @@ export function upgradeState(s) {
     version: 2,
     customPatterns: s.customPatterns || [],
     purchases: s.purchases || [],
+    ideas: s.ideas || [],
+    customStitchShortcuts: s.customStitchShortcuts || [],
     skillLibraryIds: libraryIds(s),
     profile: s.profile || {
       onboarded: false,
@@ -174,10 +177,11 @@ export function upgradeState(s) {
     },
   };
 }
-export function validatePattern(p) {
-  const validInstructions = (instructions) =>
+// allowEmpty: only for a project pattern the maker is still writing row by row.
+export function validatePattern(p, { allowEmpty = false } = {}) {
+  const validInstructions = (instructions, empty = false) =>
     Array.isArray(instructions) &&
-    instructions.length > 0 &&
+    (empty || instructions.length > 0) &&
     instructions.length <= 2000 &&
     instructions.every(
       (r) =>
@@ -218,7 +222,7 @@ export function validatePattern(p) {
     weights.includes(p.weight) &&
     Number.isInteger(p.yards) &&
     p.yards > 0 &&
-    validInstructions(p.instructions) &&
+    validInstructions(p.instructions, allowEmpty) &&
     validComponents &&
     Array.isArray(p.stitches) &&
     p.stitches.every((id) => stitches.some((s) => s.id === id)) &&
@@ -295,6 +299,23 @@ export function validateBackup(s) {
   if (s.saved.some((id) => !allPatterns(s).some((p) => p.id === id)))
     return false;
   if (
+    s.ideas !== undefined &&
+    (!Array.isArray(s.ideas) ||
+      s.ideas.length > 500 ||
+      !s.ideas.every(validIdea) ||
+      new Set(s.ideas.map((i) => i.id)).size !== s.ideas.length)
+  )
+    return false;
+  if (
+    s.customStitchShortcuts !== undefined &&
+    (!Array.isArray(s.customStitchShortcuts) ||
+      s.customStitchShortcuts.length > 60 ||
+      s.customStitchShortcuts.some(
+        (t) => typeof t !== "string" || !t.trim() || t.length > 30,
+      ))
+  )
+    return false;
+  if (
     s.profile &&
     (typeof s.profile !== "object" ||
       !["US", "UK"].includes(s.profile.terminology) ||
@@ -338,7 +359,11 @@ export function validateBackup(s) {
         typeof p.name === "string" &&
         typeof p.notes === "string" &&
         pat &&
-        (!p.pattern || validatePattern(p.pattern)) &&
+        (!p.pattern ||
+          validatePattern(p.pattern, {
+            allowEmpty: p.writing === true && p.status === "active",
+          })) &&
+        (p.writing === undefined || typeof p.writing === "boolean") &&
         ["active", "completed"].includes(p.status) &&
         Array.isArray(mats) &&
         mats.length > 0 &&

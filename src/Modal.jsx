@@ -53,6 +53,7 @@ import { PatternArt } from "./art";
 import { Empty, download } from "./ui";
 import { pendingYards } from "./purchases.js";
 import { YarnPhotoInput } from "./YarnPhoto.jsx";
+import { IdeaSheet } from "./Ideas.jsx";
 import { TEXT_SIZES, readTextSize, saveTextSize } from "./text-size.js";
 import { PurchaseForm, PurchaseHistory, DeliveryForm } from "./Purchases.jsx";
 const uid = () => crypto.randomUUID();
@@ -109,7 +110,13 @@ export function Modal({
   const p = m.pattern,
     project = m.project;
   const title = {
-    pick: "What will you make?",
+    pick:
+      m.mode === "write"
+        ? "Write it as you go"
+        : m.fromIdea
+          ? "Design from your idea"
+          : "What will you make?",
+    idea: m.idea ? "Your idea" : "New idea",
     profile: "Your crochet profile",
     pattern: p?.name,
     start: "A new handmade story",
@@ -210,13 +217,29 @@ export function Modal({
   if (m.type === "pick" || m.type === "start")
     content = (
       <CreateProject
-        key={m.pattern?.id || "new"}
+        key={m.pattern?.id || m.fromIdea?.id || "new"}
         state={state}
         setState={setState}
         close={close}
         notify={notify}
         openProject={openProject}
         initialPattern={m.pattern}
+        fromIdea={m.fromIdea}
+        mode={m.mode}
+      />
+    );
+  if (m.type === "idea")
+    content = (
+      <IdeaSheet
+        key={m.idea?.id || "new"}
+        idea={m.idea}
+        photo={m.photo}
+        state={state}
+        setState={setState}
+        close={close}
+        notify={notify}
+        openModal={openModal}
+        openProject={openProject}
       />
     );
   if (m.type === "profile")

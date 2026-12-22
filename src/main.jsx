@@ -44,6 +44,8 @@ import {
   Undo2,
   ChevronDown,
   House,
+  PenLine,
+  Camera,
 } from "lucide-react";
 import { stitches, freshState } from "./data";
 import {
@@ -73,6 +75,9 @@ import { Stat, SectionTitle, PageHeading, SearchInput, Empty } from "./ui";
 import { localDay, pendingYards } from "./purchases.js";
 import { DeliveryReminders } from "./Purchases.jsx";
 import { CategoryTile, ProgressRing } from "./sb-ui.jsx";
+import { RowWriter } from "./RowWriter.jsx";
+import { ideaTitle } from "./ideas.js";
+import { prepareYarnPhoto } from "./yarn-photo.js";
 const brandMark =
   "data:image/svg+xml," +
   encodeURIComponent(
@@ -113,6 +118,7 @@ function App() {
     [selectedPiece, setSelectedPiece] = useState("overview"),
     [projectTab, setProjectTab] = useState("work"),
     [showDoneSteps, setShowDoneSteps] = useState(false),
+    [showAllIdeas, setShowAllIdeas] = useState(false),
     [pieceError, setPieceError] = useState(""),
     [storageError, setStorageError] = useState(false),
     [today, setToday] = useState(localDay),
@@ -438,6 +444,85 @@ function App() {
             onClick={() => setModal({ type: "pick" })}
           />
         )}
+        <section className="sb-section" aria-labelledby="idea-heading">
+          <h2 id="idea-heading" className="sb-section-heading">
+            Idea notebook
+          </h2>
+          <div className="sb-idea-capture">
+            <button
+              className="sb-idea-input"
+              onClick={() => setModal({ type: "idea" })}
+            >
+              <PenLine size={20} /> Jot down a design idea…
+            </button>
+            <label
+              className="sb-idea-camera"
+              aria-label="Start an idea from a photo"
+            >
+              <Camera size={22} />
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                capture="environment"
+                className="visually-hidden"
+                onChange={async (e) => {
+                  const file = e.target.files[0];
+                  e.target.value = "";
+                  if (!file) return;
+                  try {
+                    setModal({
+                      type: "idea",
+                      photo: await prepareYarnPhoto(file),
+                    });
+                  } catch (err) {
+                    notify(err.message);
+                  }
+                }}
+              />
+            </label>
+          </div>
+          {(state.ideas || []).length > 0 && (
+            <div className="sb-list">
+              {(showAllIdeas ? state.ideas : state.ideas.slice(0, 3)).map(
+                (idea) => (
+                  <button
+                    className="sb-list-row"
+                    key={idea.id}
+                    onClick={() => setModal({ type: "idea", idea })}
+                  >
+                    {idea.photo ? (
+                      <img className="sb-idea-thumb" src={idea.photo} alt="" />
+                    ) : (
+                      <span className="sb-idea-thumb icon" aria-hidden="true">
+                        <Sparkles size={20} />
+                      </span>
+                    )}
+                    <span className="sb-list-main">
+                      <strong>{ideaTitle(idea.text)}</strong>
+                      <small>
+                        {idea.projectId &&
+                        state.projects.some((p) => p.id === idea.projectId)
+                          ? "Became a project"
+                          : "Idea"}
+                      </small>
+                    </span>
+                    <ChevronRight size={18} />
+                  </button>
+                ),
+              )}
+              {state.ideas.length > 3 && (
+                <button
+                  className="sb-list-more"
+                  onClick={() => setShowAllIdeas(!showAllIdeas)}
+                >
+                  {showAllIdeas
+                    ? "Show fewer"
+                    : `Show all ${state.ideas.length} ideas`}
+                </button>
+              )}
+            </div>
+          )}
+        </section>
         <DeliveryReminders
           state={state}
           setState={setState}
@@ -826,104 +911,118 @@ function App() {
       ["yarn", "Yarn"],
       ["notes", "Notes"],
     ];
-    const workTab = (
-      <div className="sb-work">
-        {piecePicker}
-        {p.status === "completed" ? (
-          <section className="sb-current done">
-            <span className="sb-current-kicker">Finished</span>
-            <p className="sb-current-text">All done. Lovely work.</p>
-            <p className="sb-muted">
-              {p.actualYards} yd used · Yarn deducted from stash
-            </p>
-          </section>
-        ) : !stepsDone ? (
-          <section className="sb-current" aria-label="Current step">
-            <div className="sb-current-top">
-              <span className="sb-current-kicker">You're on</span>
-              {steps[current].count != null && (
-                <span className="sb-pill">{steps[current].count} stitches</span>
-              )}
-            </div>
-            <h2 className="sb-current-label">
-              {hasPieces && <small>{workPiece.name}</small>}
-              {itemLabel} {current + 1}
-            </h2>
-            <p className="sb-current-text">{tr(steps[current].text)}</p>
-            {src !== term && (
+    const workTab =
+      p.writing && isActive ? (
+        <div className="sb-work">
+          <RowWriter
+            key={p.id}
+            project={p}
+            pattern={pat}
+            shortcuts={state.customStitchShortcuts || []}
+            setState={setState}
+            notify={notify}
+          />
+        </div>
+      ) : (
+        <div className="sb-work">
+          {piecePicker}
+          {p.status === "completed" ? (
+            <section className="sb-current done">
+              <span className="sb-current-kicker">Finished</span>
+              <p className="sb-current-text">All done. Lovely work.</p>
               <p className="sb-muted">
-                {src} original: {steps[current].text}
+                {p.actualYards} yd used · Yarn deducted from stash
               </p>
-            )}
-            {abbreviations && (
-              <p className="sb-current-help">{abbreviations}</p>
-            )}
-          </section>
-        ) : (
-          <section className="sb-current done" aria-label="Current step">
-            <span className="sb-current-kicker">
-              {hasPieces ? `${workPiece.name} complete` : "All checked off"}
-            </span>
-            <p className="sb-current-text">
-              {all
-                ? "Every step is done. Record your actual yarn use to finish."
-                : "This piece is done. Choose another piece above."}
-            </p>
-            {all && pat.finish && (
-              <p className="sb-muted">Finishing: {tr(pat.finish)}</p>
-            )}
-          </section>
-        )}
-        {!stepsDone && current + 1 < steps.length && (
-          <section className="sb-coming" aria-label="Coming up">
-            <span className="sb-coming-title">Coming up</span>
-            {steps.slice(current + 1, current + 3).map((s, i) => (
-              <div className="sb-coming-row" key={i}>
-                <span className="sb-coming-label">
-                  {itemLabel} {current + i + 2}
-                </span>
-                <span className="sb-coming-text">{tr(s.text)}</span>
-                {s.count != null && (
-                  <span className="sb-coming-count">{s.count} st</span>
+            </section>
+          ) : !stepsDone ? (
+            <section className="sb-current" aria-label="Current step">
+              <div className="sb-current-top">
+                <span className="sb-current-kicker">You're on</span>
+                {steps[current].count != null && (
+                  <span className="sb-pill">
+                    {steps[current].count} stitches
+                  </span>
                 )}
               </div>
-            ))}
-          </section>
-        )}
-        {isActive && (
-          <div className="sb-action-bar">
-            <button
-              className="sb-undo"
-              onClick={undo}
-              disabled={!canUndo}
-              aria-label="Undo last checked step"
-            >
-              <Undo2 size={22} />
-            </button>
-            {all ? (
+              <h2 className="sb-current-label">
+                {hasPieces && <small>{workPiece.name}</small>}
+                {itemLabel} {current + 1}
+              </h2>
+              <p className="sb-current-text">{tr(steps[current].text)}</p>
+              {src !== term && (
+                <p className="sb-muted">
+                  {src} original: {steps[current].text}
+                </p>
+              )}
+              {abbreviations && (
+                <p className="sb-current-help">{abbreviations}</p>
+              )}
+            </section>
+          ) : (
+            <section className="sb-current done" aria-label="Current step">
+              <span className="sb-current-kicker">
+                {hasPieces ? `${workPiece.name} complete` : "All checked off"}
+              </span>
+              <p className="sb-current-text">
+                {all
+                  ? "Every step is done. Record your actual yarn use to finish."
+                  : "This piece is done. Choose another piece above."}
+              </p>
+              {all && pat.finish && (
+                <p className="sb-muted">Finishing: {tr(pat.finish)}</p>
+              )}
+            </section>
+          )}
+          {!stepsDone && current + 1 < steps.length && (
+            <section className="sb-coming" aria-label="Coming up">
+              <span className="sb-coming-title">Coming up</span>
+              {steps.slice(current + 1, current + 3).map((s, i) => (
+                <div className="sb-coming-row" key={i}>
+                  <span className="sb-coming-label">
+                    {itemLabel} {current + i + 2}
+                  </span>
+                  <span className="sb-coming-text">{tr(s.text)}</span>
+                  {s.count != null && (
+                    <span className="sb-coming-count">{s.count} st</span>
+                  )}
+                </div>
+              ))}
+            </section>
+          )}
+          {isActive && (
+            <div className="sb-action-bar">
               <button
-                className="sb-done finish"
-                onClick={() => setModal({ type: "finish", project: p })}
+                className="sb-undo"
+                onClick={undo}
+                disabled={!canUndo}
+                aria-label="Undo last checked step"
               >
-                <CheckCircle2 size={22} /> Finish project
+                <Undo2 size={22} />
               </button>
-            ) : stepsDone ? (
-              <button
-                className="sb-done"
-                onClick={() => setProjectTab("pattern")}
-              >
-                See all pieces
-              </button>
-            ) : (
-              <button className="sb-done" onClick={markDone}>
-                <Check size={22} strokeWidth={2.6} /> Done · {itemLabel}{" "}
-                {current + 1}
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-    );
+              {all ? (
+                <button
+                  className="sb-done finish"
+                  onClick={() => setModal({ type: "finish", project: p })}
+                >
+                  <CheckCircle2 size={22} /> Finish project
+                </button>
+              ) : stepsDone ? (
+                <button
+                  className="sb-done"
+                  onClick={() => setProjectTab("pattern")}
+                >
+                  See all pieces
+                </button>
+              ) : (
+                <button className="sb-done" onClick={markDone}>
+                  <Check size={22} strokeWidth={2.6} /> Done · {itemLabel}{" "}
+                  {current + 1}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      );
     // Fold finished steps from the start, but keep the most recently
     // finished one visible so a step never vanishes as it is checked.
     const prefixDone = hasPieces
@@ -951,7 +1050,17 @@ function App() {
             <p>{tr(workPiece.setup)}</p>
           </div>
         )}
-        <section className="sb-steps instructions" aria-label="Steps">
+        {steps.length === 0 && (
+          <p className="sb-card sb-muted">
+            No {pat.unit}s written yet. Use the Work tab to write {pat.unit} 1
+            once you've crocheted it.
+          </p>
+        )}
+        <section
+          className="sb-steps instructions"
+          aria-label="Steps"
+          hidden={!steps.length}
+        >
           {!hasPieces && prefixDone >= 2 && (
             <button
               className="sb-steps-summary"
@@ -1218,7 +1327,9 @@ function App() {
           <div>
             <h1>{p.name}</h1>
             <p>
-              {pat.name} · {pat.hook} hook · {term} terms
+              {pat.name !== p.name ? `${pat.name} · ` : ""}
+              {pat.hook} hook · {term} terms
+              {p.writing ? " · writing as you go" : ""}
               {src !== term ? ` (source ${src})` : ""}
             </p>
           </div>

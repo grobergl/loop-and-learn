@@ -5132,3 +5132,431 @@ a {
   min-width: 5.2em;
   white-space: nowrap;
 }
+
+/* ===== Idea notebook ===== */
+.sb-section-heading {
+  font-size: 1.125rem;
+  margin-bottom: 10px;
+}
+.sb-idea-capture {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.sb-idea-input {
+  flex: 1;
+  min-height: 56px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 1rem;
+  text-align: left;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--card-shadow);
+}
+.sb-idea-input svg {
+  color: var(--plum);
+}
+.sb-idea-camera {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--plum);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(94, 43, 126, 0.25);
+}
+.sb-idea-camera:focus-within {
+  outline: 2px solid var(--plum);
+  outline-offset: 3px;
+}
+.sb-idea-thumb {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.sb-idea-thumb.icon {
+  background: var(--plum-tint);
+  color: var(--plum);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sb-list-more {
+  width: 100%;
+  min-height: 52px;
+  border-top: 1px solid #f0ede8;
+  color: var(--plum);
+  font-weight: 700;
+}
+.sb-idea-form,
+.sb-idea-view {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sb-idea-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: #fff;
+  border-radius: 22px;
+  padding: 14px;
+  box-shadow: var(--card-shadow);
+}
+.sb-idea-card img,
+.sb-idea-icon {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  object-fit: cover;
+}
+.sb-idea-icon {
+  background: var(--plum-tint);
+  color: var(--plum);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sb-idea-card > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sb-idea-card strong {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+.sb-idea-card p {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.sb-idea-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--green);
+}
+.sb-idea-question {
+  font-size: 1.375rem;
+  font-weight: 800;
+  margin-top: 6px;
+}
+.sb-choice {
+  min-height: 80px;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--ink);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  box-shadow: var(--card-shadow);
+}
+.sb-choice svg:first-child {
+  color: var(--plum);
+  flex-shrink: 0;
+}
+.sb-choice span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sb-choice small {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.sb-choice.primary {
+  background: var(--plum);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(94, 43, 126, 0.25);
+}
+.sb-choice.primary svg:first-child,
+.sb-choice.primary small {
+  color: #e6daef;
+}
+.sb-idea-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sb-confirm {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #fff4f2;
+}
+.sb-confirm p {
+  width: 100%;
+  font-size: 0.9375rem;
+}
+.sb-confirm .button.danger {
+  background: #a3283a;
+  color: #fff;
+}
+.sb-segmented {
+  border: 0;
+  padding: 0;
+  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--tonal);
+  border-radius: 999px;
+  padding: 4px;
+}
+.sb-segmented legend {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+  padding: 0;
+}
+.sb-segmented label {
+  min-height: 44px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #57515c;
+  cursor: pointer;
+}
+.sb-segmented label.active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(23, 21, 26, 0.1);
+}
+.sb-segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.sb-segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--plum);
+}
+
+/* ===== Row writer ===== */
+.sb-writer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sb-written {
+  background: #fff;
+  border-radius: 22px;
+  padding: 4px 0;
+  box-shadow: var(--card-shadow);
+}
+.sb-written-more {
+  padding: 10px 18px 6px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.sb-written-row {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 12px 18px;
+}
+.sb-written-row + .sb-written-row {
+  border-top: 1px solid #f0ede8;
+}
+.sb-written-row span:first-child {
+  min-width: 4.8em;
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.sb-written-row span:nth-child(2) {
+  flex: 1;
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.sb-written-row span:nth-child(3) {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.sb-writer-card {
+  background: #fff;
+  border-radius: 28px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: inset 0 0 0 2px var(--plum), 0 12px 32px rgba(94, 43, 126, 0.1);
+}
+.sb-writer-label {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.sb-writer-card textarea {
+  width: 100%;
+  border: 0;
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: #f6f4f1;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  resize: vertical;
+}
+.sb-writer-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sb-stitch-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sb-stitch-keys button,
+.sb-add-own,
+.sb-add-stitch button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--plum-tint);
+  color: var(--plum-dark);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+.sb-stitch-keys button.mine {
+  background: var(--green-tint);
+  color: #155a3e;
+}
+.sb-stitch-keys button.sb-more {
+  background: transparent;
+  color: var(--plum);
+}
+.sb-add-own {
+  align-self: flex-start;
+  background: transparent;
+  border: 1.5px dashed #c9bfd3;
+}
+.sb-add-stitch {
+  display: flex;
+  gap: 8px;
+}
+.sb-add-stitch input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 16px;
+  background: #f6f4f1;
+  font-size: 1rem;
+}
+.sb-add-stitch button {
+  background: var(--ink);
+  color: #fff;
+}
+.sb-numpad {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.sb-numpad button {
+  height: 48px;
+  border-radius: 14px;
+  background: #f6f4f1;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.sb-wordpad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.sb-wordpad button {
+  height: 44px;
+  border-radius: 14px;
+  background: var(--plum-tint);
+  color: var(--plum-dark);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+.sb-counter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #f0ede8;
+  font-weight: 600;
+}
+.sb-counter > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sb-counter button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tonal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sb-counter output {
+  min-width: 2.6em;
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.375rem;
+}
+.sb-writer-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sb-writer-tools button {
+  min-height: 52px;
+  border-radius: 999px;
+  background: var(--tonal);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.sb-writer-tools button:disabled {
+  opacity: 0.5;
+}
+.sb-finish-writing {
+  align-self: center;
+  min-height: 44px;
+  color: var(--green);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
