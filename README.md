@@ -2,7 +2,7 @@
 
 (Formerly Loop & Learn.)
 
-[Open the website](https://grobergl.github.io/loop-and-learn/) · [Source repository](https://github.com/grobergl/loop-and-learn)
+[Open the website](https://grobergl.github.io/stitchbook/) · [Source repository](https://github.com/grobergl/stitchbook)
 
 Crochet planning app for choosing or creating patterns, organizing yarn, and
 tracking projects.
@@ -304,7 +304,7 @@ your installation or install Playwright's browser on another computer.
 
 ## Publishing and future connections
 
-The app source is published to https://github.com/grobergl/loop-and-learn.
+The app source is published to https://github.com/grobergl/stitchbook (formerly loop-and-learn).
 GitHub reported a successful Pages deployment for the app build on 2026-11-24.
 The build environment cannot directly open grobergl.github.io under its
 network policy; the live rendered page has not been visually inspected here.

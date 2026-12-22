@@ -22,7 +22,7 @@ a server-side OPENAI_API_KEY. Never claim generated instructions when no AI
 call occurred. The adapter has mocked contract tests, not live-provider proof.
 Real sign-ins, separate authenticated makers, database sync, and Supabase
 integration are not implemented. The current studio is one maker per browser.
-GitHub repository: grobergl/loop-and-learn. A push is not proof the website is live.
+GitHub repository: grobergl/stitchbook (renamed from loop-and-learn). A push is not proof the website is live.
 Confirm GitHub Pages deployment and the served build. Do not claim a ZIP upload
 configures any service.
 
