@@ -19,6 +19,15 @@ tests/fresh-start.spec.js covers a real first launch. All 31 browser specs and
 41 unit tests pass (run `npx vite --port 5173 --host 127.0.0.1`, then
 `npx playwright test`).
 
+## AI drafts inside the app (3.2.0)
+
+"Generate an AI draft" now uses Google Gemini through a private Cloudflare
+Worker (`worker/`), protected by a passcode. Drafts arrive as a fixed form, the
+stitch math is checked, and multi-piece projects get one checklist per piece.
+Piece steps can be edited before saving and in Edit project. Tests use a mocked
+provider. Still to do: deploy the Worker (`worker/SETUP.md`), make one real
+draft, and set DEFAULT_HELPER_URL in `src/ai-connection.js` to its address.
+
 ## Current gift work
 
 PR #7, https://github.com/grobergl/stitchbook/pull/7, was merged by the
@@ -59,9 +68,9 @@ independent review and preferably test-crocheting.
 The app currently saves one studio to browser storage. It has no sign-in,
 database sync, or cross-device account. Clearing browser data can remove work;
 JSON export/restore is available. GitHub Pages serves static assets only and
-cannot host the optional Node AI server. Automatic AI drafting requires a
-separately configured server-side provider key and should not be exposed
-publicly without authentication, usage controls, and per-user authorization.
+cannot host the AI helper, which runs on Cloudflare. It is meant for one
+household on a free Gemini key; a paid key or more makers needs real
+authentication, usage controls, and per-user authorization.
 
 The existing downloadable app includes local workflows. Photos and saved
 records live in the browser and must not be committed to Git. Never put API

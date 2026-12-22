@@ -738,7 +738,7 @@ function App() {
         )}
         <p className="page-footnote">
           Patterns are sample or maker-supplied instructions and have not been
-          independently test-crocheted. AI drafts require a connected server and
+          independently test-crocheted. AI drafts require the connected AI helper and
           human review. Check gauge, fit, and materials before making a gift.
         </p>
       </>

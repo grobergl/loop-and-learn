@@ -5560,3 +5560,35 @@ a {
   align-items: center;
   gap: 6px;
 }
+
+/* Multi-piece pattern editor and AI draft review */
+.piece-editor {
+  margin: 1rem 0;
+}
+.piece-editor details {
+  border: 1px solid var(--line, #ddd5dc);
+  border-radius: 12px;
+  margin-top: 0.5rem;
+  padding: 0 0.875rem;
+}
+.piece-editor summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-weight: 600;
+  justify-content: space-between;
+  min-height: 48px;
+}
+.piece-editor summary small {
+  font-weight: 400;
+}
+.warning-box.draft-review {
+  display: block;
+}
+.draft-review ul {
+  margin: 0.5rem 0;
+  padding-left: 1.125rem;
+}
+.draft-review p {
+  margin: 0.375rem 0 0;
+}
