@@ -284,7 +284,7 @@ test("connected drafting UI uses the server response and preserves input on a fa
               setup: "Untested draft.",
               finish: "Close the opening.",
               stitches: ["sc"],
-              instructions: [{ text: "6 sc into a ring.", count: 6 }],
+              instructions: [{ text: "6 sc into a ring. (6)", count: 6 }],
             },
           },
         });
@@ -310,7 +310,7 @@ test("connected drafting UI uses the server response and preserves input on a fa
   ).toHaveValue("A drafted owl");
   await expect(
     page.getByRole("textbox", { name: "Pattern instructions", exact: true }),
-  ).toHaveValue("6 sc into a ring.");
+  ).toHaveValue("6 sc into a ring. (6)");
   await expect(
     page.getByText("AI draft: not test-crocheted.", { exact: false }),
   ).toBeVisible();

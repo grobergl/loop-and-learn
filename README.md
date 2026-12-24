@@ -74,7 +74,7 @@ does not lose projects.
    before saving. Difficulty and terminology sit under a collapsed setting.
    The main button sends the request (and picture) through the phone's share
    menu; copying for a ChatGPT Project is under "More ways to get a draft."
-   With the connected local server, the main button generates a draft instead.
+   With the AI helper connected, the main button generates a draft instead.
    Choose "Next" to paste the returned reply into the importer, or to write
    instructions yourself. A picture is for a crochet interpretation, not exact
    reconstruction of hidden construction. Projects with a picture keep the
@@ -97,7 +97,7 @@ can join. The maker can create the Project in their own account and add the
 same instructions instead.
 
 The idea/photo paths never fabricate generated output. Without a configured
-AI server, Generate an AI draft is disabled and explains what is missing.
+AI helper, Generate an AI draft is disabled and explains what is missing.
 User-entered or AI-generated patterns need human review and test crocheting.
 
 ## Icons, sidebar, and whole-pattern replies
@@ -263,26 +263,26 @@ The cloud machine's localhost is not a browser link on another computer.
 
 ## Optional automatic AI drafting
 
-This is a separate connection step, not required for manual/paste workflows.
+Copy-and-paste workflows never need this. For drafts inside the app, a private
+Cloudflare Worker holds a free Google Gemini key: follow `worker/SETUP.md`,
+then connect each device under Studio settings → AI pattern drafts. The address
+and passcode stay on that device and are not part of backups.
 
-1. Copy `.env.example` to `.env` on your own computer.
-2. Put your provider key in `OPENAI_API_KEY` in that local file. Keep it private.
-3. Run `npm run build`, then `npm start`.
-4. Open the server URL printed in your terminal, normally
-   `http://127.0.0.1:4174` on that same computer. The served app can now request
-   drafts. For development, Vite proxies `/api` to that server.
+The request (`src/pattern-prompt.js`) includes the idea, optional picture,
+difficulty, terminology, and the maker's hooks, supplies, known stitches, and
+free yarn. Gemini must fill in a fixed form. `src/stitch-check.js` then checks
+the arithmetic of every step it can read. If something does not add up, the
+draft is sent back once for correction, and remaining problems are listed for
+the maker. The check cannot judge shape, size, fit, or special stitches.
 
-The server uses the OpenAI Responses API with structured JSON and optional
-reference-image input; the default model is gpt-4.1-mini and can be changed
-with OPENAI_MODEL. A provider account/key and associated usage billing are
-required. Keys never go into browser code or exports. The local server binds
-to 127.0.0.1 by default, limits request sizes/rate, and rejects other origins.
-Do not expose it online until real authentication, authorization, and hosted
-usage controls are added. GitHub/Supabase alone do not provide an AI model key.
+If the main model is busy or out of free requests, a lighter Gemini model is
+tried. On the free plan Google may use and review what is sent.
 
-Contract tests use a mocked provider; no live AI request was made during this
-build. Model output is an untested draft and can have incorrect stitch counts,
-shaping, gauge, or assembly. Provider errors keep the input intact.
+To run it on your own computer instead, copy `.env.example` to `.env`, set
+`GEMINI_API_KEY`, run `npm run build` and `npm start`, and open the printed
+address. That local server has no passcode, so keep it local.
+
+Tests use a mocked provider; they do not prove a live Gemini request works.
 
 ## Checks
 
@@ -311,7 +311,9 @@ your installation or install Playwright's browser on another computer.
 - `src/Purchases.jsx`: purchase forms, history, receipt, and delivery reminders.
 - `src/Modal.jsx`: dialogs, stash forms, stitch guides, backups, and completion.
 - `src/data.js`: original sample patterns, stitches, and demonstration records.
-- `src/ai-service.js` and `server.mjs`: optional AI adapter and local server.
+- `src/ai-service.js`, `src/pattern-prompt.js`, `src/stitch-check.js`: AI request, form, and stitch math.
+- `src/ai-connection.js`: saved helper address and passcode on this device.
+- `worker/` and `server.mjs`: hosted (Cloudflare) and local AI helper.
 - `tests/`: business checks, browser workflows, and mocked AI contract checks.
 
 ## Publishing and future connections
@@ -323,7 +325,7 @@ network policy; the live rendered page has not been visually inspected here.
 Read DEPLOY.md for GitHub Pages setup. `npm run build:pages` creates a complete
 static website in docs/. GitHub Pages must be enabled for main /docs before
 that website is live; never assume a source upload itself proves publication.
-Pages cannot run the optional Node AI server. Static/manual workflows work.
+Pages cannot run the AI helper; it is hosted separately on Cloudflare. Static/manual workflows work.
 
 Supabase authentication/database storage are not yet connected. A real
 multi-user version needs data ownership and row-level access policies, not a

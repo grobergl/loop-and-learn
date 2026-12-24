@@ -1,3 +1,10 @@
+import {
+  DEFAULT_HELPER_URL,
+  connectHelper,
+  forgetHelper,
+  readHelper,
+  saveHelper,
+} from "./ai-connection.js";
 import React, { useState, useEffect, useRef } from "react";
 import {
   LayoutDashboard,
@@ -739,6 +746,7 @@ export function Modal({
             </ol>
           )}
         </div>
+        <AiHelperSetting notify={notify} />
         <div className="settings-block">
           <h3>Your crochet profile</h3>
           <p>
@@ -772,7 +780,7 @@ export function Modal({
           <h3>About this first version</h3>
           <p>
             Choose a library pattern, organize your own, or save an idea or
-            photo reference. AI drafts require the connected server.
+            photo reference. AI drafts are untested; review them before making.
           </p>
         </div>
       </>
@@ -819,6 +827,91 @@ function ErrorText({ error }) {
       {error}
     </p>
   ) : null;
+}
+function AiHelperSetting({ notify }) {
+  const [helper, setHelper] = useState(readHelper),
+    [url, setUrl] = useState(helper?.url || DEFAULT_HELPER_URL),
+    [passcode, setPasscode] = useState(""),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const connect = async (e) => {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      const next = await connectHelper(url, passcode);
+      saveHelper(next);
+      setHelper(next);
+      setPasscode("");
+      notify("AI pattern drafts are ready.");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="settings-block">
+      <h3>AI pattern drafts</h3>
+      {helper ? (
+        <>
+          <div className="info-box">
+            <strong>Connected on this device</strong>
+            <p>
+              Describe an idea under New project → Design something new, then
+              choose Generate an AI draft.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="button outline full"
+            onClick={() => {
+              forgetHelper();
+              setHelper(null);
+              setError("");
+            }}
+          >
+            Disconnect or change passcode
+          </button>
+        </>
+      ) : (
+        <form onSubmit={connect}>
+          <p>
+            Connect once to turn an idea into a pattern without leaving
+            Stitchbook. This is saved on this device and is not included in
+            backups.
+          </p>
+          <label className="field">
+            <span>Helper address</span>
+            <input
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder="https://stitchbook-ai.name.workers.dev"
+              required
+            />
+          </label>
+          <label className="field">
+            <span>Passcode</span>
+            <input
+              type="password"
+              value={passcode}
+              onChange={(e) => setPasscode(e.target.value)}
+              autoComplete="off"
+              required
+            />
+          </label>
+          <ErrorText error={error} />
+          <button className="button primary full" type="submit" disabled={busy}>
+            {busy ? "Connecting…" : "Connect"}
+          </button>
+        </form>
+      )}
+    </div>
+  );
 }
 function BackupImport({ setState, notify, close }) {
   const [pending, setPending] = useState(null),

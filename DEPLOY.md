@@ -2,8 +2,8 @@
 
 This app can be served as a static site. Its records remain in each visitor's
 browser; publishing does not add shared accounts, Supabase, or live AI calls.
-The copied-prompt workflow still works. The optional private AI server cannot
-run on GitHub Pages.
+The copied-prompt workflow still works. The optional AI helper runs
+separately on Cloudflare; see worker/SETUP.md.
 
 1. Create a GitHub repository and push the app source plus the built docs/.
 2. Open the repository's Settings → Pages.

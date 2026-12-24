@@ -1,6 +1,7 @@
 import { patternReplyRequest, importPatternReply } from "./pattern-import.js";
 import { detectStitches, libraryIds } from "./stitch-library.js";
 import React, { useState, useEffect, useId, useRef } from "react";
+import { readHelper, requestDraft } from "./ai-connection.js";
 import { ReferencePhotoInput } from "./ReferencePhoto.jsx";
 import { ideaTitle } from "./ideas.js";
 import {
@@ -71,7 +72,91 @@ export function ErrorMessage({ error }) {
     </p>
   ) : null;
 }
-export function PatternEditor({ draft, setDraft, text, setText }) {
+// One editable text box per piece. Keyed by piece id.
+const pieceTexts = (pattern) =>
+  Object.fromEntries(
+    (pattern.components || []).map((c) => [
+      c.id,
+      c.instructions.map((r) => r.text).join("\n"),
+    ]),
+  );
+// Pieces whose text was not touched keep their exact original steps.
+const withPieceTexts = (pattern, texts) => {
+  const before = pieceTexts(pattern);
+  return pattern.components.map((c) => {
+    if (texts[c.id] === before[c.id]) return c;
+    const instructions = parseInstructions(texts[c.id]);
+    if (!instructions.length)
+      throw Error(`Add at least one step to ${c.name}.`);
+    return { ...c, instructions };
+  });
+};
+function PieceEditor({ pattern, texts, setTexts }) {
+  return (
+    <div className="piece-editor">
+      <strong>Pieces</strong>
+      <p className="small-print">
+        Each line is one checkable step. Put the stitch count in parentheses at
+        the end.
+      </p>
+      {pattern.components.map((c) => (
+        <details key={c.id}>
+          <summary>
+            {c.name}
+            <small>
+              {texts[c.id].split("\n").filter((x) => x.trim()).length} steps
+            </small>
+          </summary>
+          {c.setup && <p className="small-print">{c.setup}</p>}
+          <Field label={`${c.name} steps`}>
+            <textarea
+              className="pattern-source"
+              rows={9}
+              value={texts[c.id]}
+              onChange={(e) =>
+                setTexts((t) => ({ ...t, [c.id]: e.target.value }))
+              }
+            />
+          </Field>
+        </details>
+      ))}
+    </div>
+  );
+}
+function DraftReview({ review }) {
+  if (!review) return null;
+  return (
+    <div className="warning-box draft-review" role="status">
+      {review.issues.length ? (
+        <>
+          <strong>Check these steps before you start</strong>
+          <ul>
+            {review.issues.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        review.checked > 0 && (
+          <strong>
+            Stitch math adds up on {review.checked} of {review.total} steps.
+          </strong>
+        )
+      )}
+      {review.checked < review.total && (
+        <p>
+          Steps the app could not count: {review.total - review.checked}. Check
+          those yourself.
+        </p>
+      )}
+      <p>
+        AI draft: not test-crocheted. The math check cannot judge shape, size,
+        or how pieces fit together.
+      </p>
+    </div>
+  );
+}
+export function PatternEditor({ draft, setDraft, text, setText, pieces }) {
   const [fullReply, setFullReply] = useState(""),
     [importMessage, setImportMessage] = useState(""),
     [importError, setImportError] = useState("");
@@ -109,37 +194,39 @@ export function PatternEditor({ draft, setDraft, text, setText }) {
   const edit = (key, value) => setDraft((d) => ({ ...d, [key]: value }));
   return (
     <>
-      <details className="full-pattern-import">
-        <summary>Paste a full AI reply or written pattern</summary>
-        <p>
-          Use this box when the reply includes materials, notes, and finishing
-          details as well as rounds. Clear headings help keep them separate.
-        </p>
-        <Field label="Full pattern reply">
-          <textarea
-            rows={9}
-            value={fullReply}
-            onChange={(e) => setFullReply(e.target.value)}
-            placeholder={
-              "# Pattern name\n## Pattern details\nHook size: 4 mm\n## Materials\nMain color: 80 yards\n## Notes\nUntested draft.\n## Instructions\nRound 1: 6 sc into a ring.\n## Finishing\nWeave in ends."
-            }
-          />
-        </Field>
-        <button
-          type="button"
-          className="button outline full"
-          disabled={!fullReply.trim()}
-          onClick={organize}
-        >
-          Organize reply into fields
-        </button>
-        <ErrorMessage error={importError} />
-        {importMessage && (
-          <p className="material-ok" role="status">
-            {importMessage} Check the fields below before continuing.
+      {!pieces && (
+        <details className="full-pattern-import">
+          <summary>Paste a full AI reply or written pattern</summary>
+          <p>
+            Use this box when the reply includes materials, notes, and finishing
+            details as well as rounds. Clear headings help keep them separate.
           </p>
-        )}
-      </details>
+          <Field label="Full pattern reply">
+            <textarea
+              rows={9}
+              value={fullReply}
+              onChange={(e) => setFullReply(e.target.value)}
+              placeholder={
+                "# Pattern name\n## Pattern details\nHook size: 4 mm\n## Materials\nMain color: 80 yards\n## Notes\nUntested draft.\n## Instructions\nRound 1: 6 sc into a ring.\n## Finishing\nWeave in ends."
+              }
+            />
+          </Field>
+          <button
+            type="button"
+            className="button outline full"
+            disabled={!fullReply.trim()}
+            onClick={organize}
+          >
+            Organize reply into fields
+          </button>
+          <ErrorMessage error={importError} />
+          {importMessage && (
+            <p className="material-ok" role="status">
+              {importMessage} Check the fields below before continuing.
+            </p>
+          )}
+        </details>
+      )}
       <div className="form-columns">
         <Field label="Pattern name">
           <input
@@ -219,34 +306,36 @@ export function PatternEditor({ draft, setDraft, text, setText }) {
           placeholder="Size, gauge, starting chain, materials, or other notes…"
         />
       </Field>
-      <Field
-        label="Pattern instructions"
-        hint="Only rows or rounds belong here. Use the full-reply importer above for materials and other notes. Press Enter for a new row or round. Optional labels: Round 1: … or Row 1: … . Rounds 3–5: … expands into three checkable rounds. # headings are ignored; keep essential notes above or below."
-      >
-        <textarea
-          className="pattern-source"
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            edit("stitches", [
-              ...new Set([
-                ...draft.stitches,
-                ...detectStitches(e.target.value, draft.terminology || "US"),
-              ]),
-            ]);
-            if (
-              /(?:^|\n)\s*(?:row|rows)\s*\d/i.test(e.target.value) &&
-              !/(?:^|\n)\s*(?:round|rnd)\s*\d/i.test(e.target.value)
-            )
-              edit("unit", "row");
-          }}
-          rows={9}
-          placeholder={
-            "Round 1: 6 sc into a magic ring. (6)\nRound 2: Inc in every stitch. (12)"
-          }
-          required
-        />
-      </Field>
+      {pieces || (
+        <Field
+          label="Pattern instructions"
+          hint="Only rows or rounds belong here. Use the full-reply importer above for materials and other notes. Press Enter for a new row or round. Optional labels: Round 1: … or Row 1: … . Rounds 3–5: … expands into three checkable rounds. # headings are ignored; keep essential notes above or below."
+        >
+          <textarea
+            className="pattern-source"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              edit("stitches", [
+                ...new Set([
+                  ...draft.stitches,
+                  ...detectStitches(e.target.value, draft.terminology || "US"),
+                ]),
+              ]);
+              if (
+                /(?:^|\n)\s*(?:row|rows)\s*\d/i.test(e.target.value) &&
+                !/(?:^|\n)\s*(?:round|rnd)\s*\d/i.test(e.target.value)
+              )
+                edit("unit", "row");
+            }}
+            rows={9}
+            placeholder={
+              "Round 1: 6 sc into a magic ring. (6)\nRound 2: Inc in every stitch. (12)"
+            }
+            required
+          />
+        </Field>
+      )}
       <div className="editor-preview">
         <strong>
           {rows.length} checkable {draft.unit}s
@@ -639,7 +728,9 @@ export function CreateProject({
     [photoBusy, setPhotoBusy] = useState(false),
     [busy, setBusy] = useState(false),
     [supplies, setSupplies] = useState(""),
-    [connection, setConnection] = useState(false),
+    [connection, setConnection] = useState(() => !!readHelper()),
+    [review, setReview] = useState(null),
+    [texts, setTexts] = useState({}),
     [libraryLevel, setLibraryLevel] = useState("All levels");
   const ideaRef = useRef(null);
   // A described design is saved as a "photo" project when a picture is
@@ -659,7 +750,8 @@ export function CreateProject({
   };
   useEffect(() => {
     let alive = true;
-    if (location.protocol !== "file:")
+    // A server that hosts the app itself needs no saved helper.
+    if (!connection && location.protocol !== "file:")
       fetch("/api/status")
         .then((r) => (r.ok ? r.json() : null))
         .then((s) => {
@@ -742,40 +834,49 @@ export function CreateProject({
     setError("");
     setBusy(true);
     try {
-      const r = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          idea,
-          image,
-          level: draft.level,
-          category: draft.category,
-          terminology: draft.terminology,
-          profile: state.profile,
-        }),
+      const { pattern, review } = await requestDraft({
+        idea,
+        image,
+        level: draft.level,
+        terminology: draft.terminology,
+        context: {
+          hooks: state.profile?.hooks || [],
+          supplies: state.profile?.supplies || [],
+          knownStitches: stitches
+            .filter((s) => state.skills?.[s.id] === "Mastered")
+            .map((s) => s.name),
+          yarn: state.yarn
+            .map((y) => ({
+              color: y.color,
+              fiber: y.fiber,
+              weight: y.weight,
+              yards: available(state, y.id),
+            }))
+            .filter((y) => y.yards > 0),
+        },
       });
-      const data = await r.json();
-      if (!r.ok)
-        throw Error(
-          data.error || "The AI connection could not create a draft.",
-        );
-      setDraft((d) => ({
-        ...d,
-        ...data.pattern,
-        id: d.id,
+      const { supplies: needed = [], ...drafted } = pattern;
+      const drawn = {
+        ...draft,
+        // A second draft must not keep pieces from the first one.
+        components: undefined,
+        ...drafted,
+        id: draft.id,
         source: sourceFor(),
         generated: true,
-        terminology: data.pattern.terminology || "US",
-      }));
-      setText(data.pattern.instructions.map((r) => r.text).join("\n"));
-      setName(data.pattern.name);
+        terminology: drafted.terminology || "US",
+      };
+      if (!drawn.components) delete drawn.components;
+      setDraft(drawn);
+      setTexts(pieceTexts(drawn));
+      setText(drawn.instructions.map((r) => r.text).join("\n"));
+      setReview(review || { checked: 0, total: 0, issues: [] });
+      setMaterials([]);
+      setSupplies(needed.join("\n"));
+      setName(drawn.name);
       setStep("draft");
     } catch (e) {
-      setError(
-        e.message.includes("JSON")
-          ? "AI generation needs the connected server. You can still write or paste instructions below."
-          : e.message,
-      );
+      setError(e.message);
     } finally {
       setBusy(false);
     }
@@ -785,6 +886,7 @@ export function CreateProject({
       const rows = parseInstructions(text);
       if (!draft.name.trim() || !rows.length)
         throw Error("Give the pattern a name and at least one instruction.");
+      if (draft.generated && draft.components) withPieceTexts(draft, texts);
       setDraft((d) => ({ ...d, instructions: rows }));
       setName((n) => n || draft.name);
       setMaterials((ms) => (ms.length ? ms : makeMaterials(state, draft)));
@@ -811,6 +913,9 @@ export function CreateProject({
         yards: materials.reduce((n, m) => n + m.yards, 0),
         terminology: draft.terminology || "US",
         source: sourceFor(),
+        ...(draft.generated && draft.components
+          ? { components: withPieceTexts(draft, texts) }
+          : {}),
         requirements: materials.map(({ role, yards, weight }) => ({
           role,
           yards,
@@ -1067,14 +1172,22 @@ export function CreateProject({
                 disabled={busy || !ready}
                 onClick={generate}
               >
-                {busy ? "Creating a draft…" : "Generate an AI draft"}
+                {busy ? "Writing your pattern…" : "Generate an AI draft"}
                 <Sparkles size={16} />
               </button>
-              <p className="small-print">
-                Your description{image ? " and picture" : ""} will be sent to
-                the configured AI provider. Review the draft carefully; stitch
-                counts and shaping may be wrong.
-              </p>
+              {busy ? (
+                <p className="small-print" role="status">
+                  This can take a minute or two while the stitch counts are
+                  checked. Keep this screen open.
+                </p>
+              ) : (
+                <p className="small-print">
+                  Sends your description{image ? ", picture" : ""}, difficulty,
+                  yarn, hooks, supplies, and known stitches to Google’s Gemini
+                  AI. On its free plan Google may use and review what is sent,
+                  so leave out private details and photos of people.
+                </p>
+              )}
             </>
           ) : (
             <>
@@ -1108,8 +1221,8 @@ export function CreateProject({
                 Generate an AI draft <Sparkles size={16} />
               </button>
               <p className="small-print">
-                Automatic drafts need the Stitchbook AI server, which is not
-                connected. No pattern is generated automatically.
+                Automatic drafts need the AI helper. Connect it once in Studio
+                settings under “AI pattern drafts.”
               </p>
             </>
           )}
@@ -1262,21 +1375,22 @@ export function CreateProject({
           <ArrowLeft size={14} /> Back
         </button>
         <p className="modal-intro">
-          One line becomes one checkable {draft.unit}. Edit the text until it
-          matches what you want to make.
+          {draft.generated && draft.components
+            ? "Each piece gets its own checklist. Open a piece to read or edit its steps."
+            : `One line becomes one checkable ${draft.unit}. Edit the text until it matches what you want to make.`}
         </p>
+        {draft.generated && <DraftReview review={review} />}
         <PatternEditor
           draft={draft}
           setDraft={setDraft}
           text={text}
           setText={setText}
+          pieces={
+            draft.generated && draft.components ? (
+              <PieceEditor pattern={draft} texts={texts} setTexts={setTexts} />
+            ) : null
+          }
         />
-        {draft.generated && (
-          <div className="warning-box">
-            AI draft: not test-crocheted. Review stitch counts, shaping, gauge,
-            and assembly before starting.
-          </div>
-        )}
         <ErrorMessage error={error} />
         <button className="button primary full" onClick={next}>
           Choose colors and materials <ArrowRight size={16} />
@@ -1398,6 +1512,7 @@ export function EditProject({ project, state, setState, close, notify }) {
       structuredClone({ ...pattern, terminology: pattern.terminology || "US" }),
     ),
     [text, setText] = useState(() => instructionsText(pattern)),
+    [texts, setTexts] = useState(() => pieceTexts(pattern)),
     [name, setName] = useState(project.name),
     [supplies, setSupplies] = useState(project.additionalSupplies || ""),
     [materials, setMaterials] = useState(() =>
@@ -1406,6 +1521,14 @@ export function EditProject({ project, state, setState, close, notify }) {
     [reset, setReset] = useState(false),
     [confirmCancel, setConfirmCancel] = useState(false),
     [error, setError] = useState("");
+  const hasPieces = !!pattern.components?.length,
+    originalTexts = pieceTexts(pattern),
+    changedPieces = (pattern.components || []).filter(
+      (c) => texts[c.id] !== originalTexts[c.id],
+    ),
+    startedPieces = changedPieces.filter(
+      (c) => project.componentProgress?.[c.id]?.length,
+    );
   const changed =
     text !== instructionsText(pattern) || draft.unit !== pattern.unit;
   const save = (e) => {
@@ -1420,6 +1543,11 @@ export function EditProject({ project, state, setState, close, notify }) {
         throw Error(
           "Confirm resetting checked rows or rounds before changing the instructions.",
         );
+      if (startedPieces.length && !reset)
+        throw Error(
+          "Confirm resetting checked steps before changing a piece you have started.",
+        );
+      const components = hasPieces ? withPieceTexts(pattern, texts) : null;
       const yards = materials.reduce((n, m) => n + m.yards, 0);
       setState((s) => ({
         ...s,
@@ -1429,7 +1557,22 @@ export function EditProject({ project, state, setState, close, notify }) {
                 ...p,
                 name: name.trim(),
                 additionalSupplies: supplies,
-                pattern: { ...draft, instructions, yards },
+                pattern: {
+                  ...draft,
+                  instructions,
+                  yards,
+                  ...(components ? { components } : {}),
+                },
+                ...(startedPieces.length
+                  ? {
+                      componentProgress: {
+                        ...p.componentProgress,
+                        ...Object.fromEntries(
+                          startedPieces.map((c) => [c.id, []]),
+                        ),
+                      },
+                    }
+                  : {}),
                 materials,
                 yarnId: materials[0].yarnId,
                 yards,
@@ -1470,10 +1613,14 @@ export function EditProject({ project, state, setState, close, notify }) {
         />
       </Field>
       {pattern.components?.length ? (
-        <p className="small-print">
-          Piece instructions for this multi-piece pattern are fixed in this
-          prototype.
-        </p>
+        <details className="edit-instructions">
+          <summary>Edit this project’s pattern instructions</summary>
+          <p className="small-print">
+            Changes apply to this project only. Other projects and the library
+            pattern stay as they are.
+          </p>
+          <PieceEditor pattern={pattern} texts={texts} setTexts={setTexts} />
+        </details>
       ) : (
         <details className="edit-instructions">
           <summary>Edit this project’s pattern instructions</summary>
@@ -1489,14 +1636,16 @@ export function EditProject({ project, state, setState, close, notify }) {
           />
         </details>
       )}
-      {changed && project.done.length > 0 && (
+      {((changed && project.done.length > 0) || startedPieces.length > 0) && (
         <label className="check-filter reset-check">
           <input
             type="checkbox"
             checked={reset}
             onChange={(e) => setReset(e.target.checked)}
           />{" "}
-          Reset checked rows or rounds for these revised instructions
+          {hasPieces
+            ? `Reset checked steps for ${startedPieces.map((c) => c.name).join(", ")}`
+            : "Reset checked rows or rounds for these revised instructions"}
         </label>
       )}
       <ErrorMessage error={error} />

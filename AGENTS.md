@@ -17,8 +17,9 @@ Three creation paths exist: library, pasted pattern, and "Design something new"
 Pasted text is organized locally; Enter separates instructions. Labeled
 ranges can expand into individual rows or rounds. The maker can correct them.
 Idea/photo paths save the brief/reference and allow manual instructions or
-copying a request to an AI chat. Automatic AI drafts need the Node server and
-a server-side OPENAI_API_KEY. Never claim generated instructions when no AI
+copying a request to an AI chat. Automatic AI drafts need the private helper
+(worker/, on Cloudflare) or the local Node server, with a server-side
+GEMINI_API_KEY. Never claim generated instructions when no AI
 call occurred. The adapter has mocked contract tests, not live-provider proof.
 Real sign-ins, separate authenticated makers, database sync, and Supabase
 integration are not implemented. The current studio is one maker per browser.
@@ -119,8 +120,12 @@ Use isolated test contexts; do not alter the maker's real browser records.
 Ask before deleting stored data, adding paid services, or changing access to
 public. A user confirming a specific cancellation or restore authorizes it.
 Keep AI keys on the server, out of browser code, exports, logs, and Git.
-The bundled AI server is local by default. Hosted deployment requires real
-authentication and per-user authorization before exposing paid generation.
+The Node AI server is local only. The hosted Cloudflare helper is for one
+household: free Gemini plan with billing off, and a shared passcode. Paid keys
+or more makers require real authentication and per-user authorization first.
+The helper address and passcode live in localStorage "stitchbook.aiHelper",
+never in studio data or backups. After changing worker/index.js or the src/
+files it imports, run npm run build:worker and redeploy the bundle.
 Future-feature notes are context, not blanket authorization to implement them.
 
 ## Verification and delivery

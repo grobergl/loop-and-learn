@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
-import { generatePattern } from "./src/ai-service.js";
+import { generateDraft } from "./src/ai-service.js";
 const root = resolve("dist"),
   port = Number(process.env.PORT || 4174),
   host = process.env.HOST || "127.0.0.1";
@@ -18,7 +18,7 @@ createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
     if (url.pathname === "/api/status" && req.method === "GET")
-      return send(res, 200, { aiReady: !!process.env.OPENAI_API_KEY });
+      return send(res, 200, { aiReady: !!process.env.GEMINI_API_KEY });
     if (url.pathname === "/api/generate" && req.method === "POST") {
       const origin = req.headers.origin;
       if (
@@ -34,10 +34,10 @@ createServer(async (req, res) => {
           .includes(origin)
       )
         return send(res, 403, { error: "Use the app served by this server." });
-      if (!process.env.OPENAI_API_KEY)
+      if (!process.env.GEMINI_API_KEY)
         return send(res, 503, {
           error:
-            "AI drafting is not connected. Configure OPENAI_API_KEY on the server or use the copy-to-chat option.",
+            "AI drafting is not connected. Configure GEMINI_API_KEY on the server or use the copy-to-chat option.",
         });
       const ip = req.socket.remoteAddress,
         t = Date.now(),
@@ -61,12 +61,14 @@ createServer(async (req, res) => {
       } catch {
         return send(res, 400, { error: "Invalid request." });
       }
-      return send(res, 200, {
-        pattern: await generatePattern(input, {
-          apiKey: process.env.OPENAI_API_KEY,
-          model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+      return send(
+        res,
+        200,
+        await generateDraft(input, {
+          apiKey: process.env.GEMINI_API_KEY,
+          model: process.env.GEMINI_MODEL || undefined,
         }),
-      });
+      );
     }
     if (url.pathname.startsWith("/api/"))
       return send(res, 404, { error: "Unknown API route." });
@@ -105,6 +107,6 @@ createServer(async (req, res) => {
   }
 }).listen(port, host, () =>
   console.log(
-    `Stitchbook at http://${host}:${port} — AI ${process.env.OPENAI_API_KEY ? "connected" : "not configured"}`,
+    `Stitchbook at http://${host}:${port} — AI ${process.env.GEMINI_API_KEY ? "connected" : "not configured"}`,
   ),
 );

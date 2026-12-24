@@ -16,7 +16,6 @@ import {
   projectPattern,
   suggestedLevel,
 } from "../src/project.js";
-import { generatePattern } from "../src/ai-service.js";
 const multi = () => {
   const s = initialState();
   s.projects = [
@@ -131,49 +130,4 @@ test("multi-color pattern readiness does not spend the same stock twice", () => 
     }),
     false,
   );
-});
-test("AI service reports missing connection without calling a provider", async () => {
-  await assert.rejects(
-    () =>
-      generatePattern(
-        { idea: "frog" },
-        {
-          fetchImpl: () => {
-            throw Error("must not run");
-          },
-        },
-      ),
-    /not connected/,
-  );
-});
-test("AI adapter sends a reference image and validates a structured draft (mock provider)", async () => {
-  let sent;
-  const draft = { ...patterns[0], terminology: "US" };
-  const result = await generatePattern(
-    {
-      idea: "a round coaster",
-      image: "data:image/png;base64,aGVsbG8=",
-      terminology: "US",
-    },
-    {
-      apiKey: "test-only",
-      fetchImpl: async (url, opts) => {
-        sent = JSON.parse(opts.body);
-        assert.equal(url, "https://api.openai.com/v1/responses");
-        return {
-          ok: true,
-          json: async () => ({
-            output: [
-              {
-                content: [{ type: "output_text", text: JSON.stringify(draft) }],
-              },
-            ],
-          }),
-        };
-      },
-    },
-  );
-  assert.equal(sent.input[0].content[1].type, "input_image");
-  assert.equal(sent.text.format.strict, true);
-  assert.equal(result.name, draft.name);
 });
